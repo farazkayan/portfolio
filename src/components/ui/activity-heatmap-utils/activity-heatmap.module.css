@@ -40,7 +40,7 @@
 }
 
 .period {
-  color: #71717a;
+  color: #94949e;
   display: inline-flex;
   align-items: baseline;
   gap: 0.25rem;
@@ -159,7 +159,7 @@
   top: 0;
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
   font-size: 10px;
-  color: #71717a;
+  color: #94949e;
   letter-spacing: -0.02em;
   white-space: nowrap;
   pointer-events: none;
@@ -180,7 +180,7 @@
   line-height: var(--cell-size);
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
   font-size: 9px;
-  color: #71717a;
+  color: #94949e;
   text-align: left;
   letter-spacing: -0.02em;
   pointer-events: none;
@@ -393,7 +393,7 @@
 .legendText {
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
   font-size: 10px;
-  color: #71717a;
+  color: #94949e;
 }
 
 .swatches {
@@ -460,11 +460,24 @@
   will-change: transform;
 }
 
+.tip[data-glide="true"] {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .bubble {
   position: absolute;
   bottom: 100%;
   margin-bottom: 8px;
   transform-origin: bottom center;
+  transform: translate3d(-50%, 0, 0) scale(0.96);
+  opacity: 0;
+  transition: opacity 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bubble[data-open="true"] {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
 }
 
 .bubble::after {

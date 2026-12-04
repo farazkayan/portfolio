@@ -49,12 +49,20 @@
     <meta name="twitter:image" content="https://farazkh.dev/og-image.png" />
     <meta name="twitter:image:alt" content="Faraz Kayan Haque — Student &amp; Builder in Dhaka" />
 
-    <!-- Preconnect to Google Web Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Preload critical above-the-fold self-hosted fonts only -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/space-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/plus-jakarta-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
 
     <!-- Schema.org JSON-LD Structured Data: Person & WebSite -->

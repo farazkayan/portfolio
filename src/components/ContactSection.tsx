@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Copy,
   Check,
@@ -16,33 +16,69 @@ import {
   SketchUnderline,
 } from './ui/HandcraftedMarks';
 
+function formatDhakaTime(): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Dhaka',
+      hour: 'numeric',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    }).format(new Date());
+  } catch {
+    return 'Dhaka · UTC+6';
+  }
+}
+
 export const ContactSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [copied, setCopied] = useState(false);
-  const [dhakaTime, setDhakaTime] = useState('');
+  const [dhakaTime, setDhakaTime] = useState(() => formatDhakaTime());
 
   const email = 'contact@farazkh.dev';
 
-  // Live Dhaka local time
+  // Run the 1s Dhaka clock interval only while ContactSection is near/in the viewport
   useEffect(() => {
-    const updateTime = () => {
-      try {
-        const now = new Date();
-        const timeString = new Intl.DateTimeFormat('en-US', {
-          timeZone: 'Asia/Dhaka',
-          hour: 'numeric',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: true,
-        }).format(now);
-        setDhakaTime(timeString);
-      } catch {
-        setDhakaTime('Dhaka · UTC+6');
+    const node = sectionRef.current;
+    let intervalId: number | null = null;
+
+    const startClock = () => {
+      if (intervalId !== null) return;
+      setDhakaTime(formatDhakaTime());
+      intervalId = window.setInterval(() => {
+        setDhakaTime(formatDhakaTime());
+      }, 1000);
+    };
+
+    const stopClock = () => {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+        intervalId = null;
       }
     };
 
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      startClock();
+      return stopClock;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          startClock();
+        } else {
+          stopClock();
+        }
+      },
+      { rootMargin: '200px 0px' }
+    );
+
+    observer.observe(node);
+
+    return () => {
+      observer.disconnect();
+      stopClock();
+    };
   }, []);
 
   const handleCopy = () => {
@@ -84,24 +120,21 @@ export const ContactSection: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
       className="relative scroll-mt-24 sm:scroll-mt-28 py-12 sm:py-16 px-4 xs:px-5 sm:px-8 lg:px-12 max-w-5xl mx-auto w-full border-t border-zinc-900/60"
     >
       <div className="flex flex-col items-center text-center space-y-6 sm:space-y-7">
-        {/* ====================================================
-            EYEBROW / THE END LABEL
-            ==================================================== */}
-        <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
+        {/* EYEBROW / THE END LABEL */}
+        <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
           <span className="text-purple-400 font-semibold">06</span>
-          <span className="text-zinc-700">/</span>
+          <span aria-hidden="true" className="text-zinc-600">/</span>
           <span className="uppercase tracking-widest text-zinc-300 font-medium">
             Contact &amp; Connect
           </span>
         </div>
 
-        {/* ====================================================
-            MAIN MESSAGE: CENTRAL SIGN-OFF STATEMENT
-            ==================================================== */}
+        {/* MAIN MESSAGE: CENTRAL SIGN-OFF STATEMENT */}
         <div className="space-y-3 max-w-2xl px-2">
           <h2 className="text-3xl xs:text-4xl sm:text-5xl font-medium tracking-tight text-white font-display leading-[1.12]">
             I don’t know what I’ll build next.
@@ -121,26 +154,22 @@ export const ContactSection: React.FC = () => {
           </p>
         </div>
 
-        {/* ====================================================
-            LIVE DHAKA TIME PILL
-            ==================================================== */}
+        {/* LIVE DHAKA TIME PILL */}
         <div className="inline-flex max-w-full items-center justify-center gap-2 xs:gap-2.5 px-3.5 py-1.5 xs:px-4 sm:px-4 sm:py-2 rounded-full bg-[#1c1c22]/90 border border-zinc-800 text-xs font-mono text-zinc-300 shadow-sm backdrop-blur-md">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+          <span aria-hidden="true" className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
           </span>
           <span className="text-zinc-200 font-medium flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-zinc-400" />
+            <Clock aria-hidden="true" className="w-3.5 h-3.5 text-zinc-400" />
             {dhakaTime || 'Dhaka · UTC+6'}
           </span>
         </div>
 
-        {/* ====================================================
-            PRIMARY ACTION: FLOW BUTTON & COPY EMAIL UTILITY
-            ==================================================== */}
+        {/* PRIMARY ACTION: FLOW BUTTON & COPY EMAIL UTILITY */}
         <div className="w-full max-w-md pt-1 space-y-2">
           <div className="flex items-center justify-center gap-1.5">
-            <HandwrittenNote className="text-[16px] text-[#FAF5E8]/65 -rotate-2">
+            <HandwrittenNote className="text-[16px] text-[#FAF5E8]/80 -rotate-2">
               always down to build or chat
             </HandwrittenNote>
             <SketchArrow
@@ -160,37 +189,34 @@ export const ContactSection: React.FC = () => {
               className="w-full sm:w-auto min-h-[44px]"
             />
 
-          {/* Quick Copy Email Utility */}
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="group inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#1c1c22] border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white font-mono text-xs transition-all cursor-pointer w-full sm:w-auto outline-none focus:ring-1 focus:ring-purple-500/50 min-h-[44px] touch-manipulation"
-            title="Copy email address"
-            aria-label="Copy email address"
-          >
-            <span className="truncate text-zinc-300 group-hover:text-white text-xs">
-              {email}
-            </span>
-            <span className="text-zinc-600">·</span>
-            {copied ? (
-              <span className="inline-flex items-center gap-1 text-emerald-400 font-medium shrink-0">
-                <Check className="w-3.5 h-3.5" />
-                <span>Copied</span>
+            {/* Quick Copy Email Utility */}
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="group inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#1c1c22] border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white font-mono text-xs transition-all cursor-pointer w-full sm:w-auto outline-none focus:ring-1 focus:ring-purple-500/50 min-h-[44px] touch-manipulation"
+              title="Copy email address"
+            >
+              <span className="truncate text-zinc-300 group-hover:text-white text-xs">
+                {email}
               </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-zinc-400 group-hover:text-purple-300 transition-colors shrink-0">
-                <Copy className="w-3.5 h-3.5" />
-                <span>copy</span>
-              </span>
+              <span aria-hidden="true" className="text-zinc-600">·</span>
+              {copied ? (
+                <span className="inline-flex items-center gap-1 text-emerald-400 font-medium shrink-0">
+                  <Check aria-hidden="true" className="w-3.5 h-3.5" />
+                  <span>Copied</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-zinc-400 group-hover:text-purple-300 transition-colors shrink-0">
+                  <Copy aria-hidden="true" className="w-3.5 h-3.5" />
+                  <span>copy</span>
+                </span>
               )}
+              <span className="sr-only"> email address</span>
             </button>
           </div>
         </div>
 
-
-        {/* ====================================================
-            SOCIAL PROFILES GRID WITH REAL HANDLES
-            ==================================================== */}
+        {/* SOCIAL PROFILES GRID WITH REAL HANDLES */}
         <div className="w-full max-w-2xl pt-2">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
             {socials.map((social) => {
@@ -204,8 +230,8 @@ export const ContactSection: React.FC = () => {
                   className={`group p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#1c1c22]/90 border border-zinc-800/90 text-left transition-all duration-200 shadow-sm flex flex-col justify-between space-y-2 hover:-translate-y-0.5 ${social.accent}`}
                 >
                   <div className="flex items-center justify-between">
-                    <Icon className="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" />
-                    <span className="text-[10px] font-mono text-zinc-500 group-hover:text-zinc-300">
+                    <Icon aria-hidden="true" className="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" />
+                    <span aria-hidden="true" className="text-[10px] font-mono text-zinc-400 group-hover:text-zinc-200">
                       ↗
                     </span>
                   </div>
@@ -213,7 +239,7 @@ export const ContactSection: React.FC = () => {
                     <span className="text-xs font-medium text-zinc-200 block">
                       {social.name}
                     </span>
-                    <span className="text-[10px] font-mono text-zinc-500 truncate block">
+                    <span className="text-[10px] font-mono text-zinc-400 truncate block">
                       {social.handle}
                     </span>
                   </div>
@@ -223,10 +249,8 @@ export const ContactSection: React.FC = () => {
           </div>
         </div>
 
-        {/* ====================================================
-            QUIET SIGN-OFF DISCLAIMER
-            ==================================================== */}
-        <div className="pt-5 sm:pt-6 border-t border-zinc-900/90 w-full flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-zinc-500">
+        {/* QUIET SIGN-OFF DISCLAIMER */}
+        <div className="pt-5 sm:pt-6 border-t border-zinc-900/90 w-full flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-zinc-400">
           <div className="flex items-center gap-2">
             <span>© 2026 Faraz Kayan Haque</span>
           </div>

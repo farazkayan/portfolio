@@ -1,6 +1,4 @@
-
 import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, ArrowDownRight } from 'lucide-react';
 
 import { ChildhoodPortrait } from './ChildhoodPortrait';
@@ -12,8 +10,6 @@ import {
 } from './ui/HandcraftedMarks';
 
 export const HeroHome: React.FC = () => {
-  const prefersReducedMotion = useReducedMotion();
-
   const scrollTo = (id: string) => (
     event: React.MouseEvent<HTMLElement>
   ) => {
@@ -22,6 +18,9 @@ export const HeroHome: React.FC = () => {
     const target = document.getElementById(id);
     if (!target) return;
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const navOffset = window.innerWidth < 640 ? 64 : 80;
     window.scrollTo({
       top: Math.max(
@@ -40,45 +39,13 @@ export const HeroHome: React.FC = () => {
       aria-labelledby="hero-heading"
       className="relative flex min-h-[92svh] w-full flex-col justify-between overflow-x-clip px-4 pb-6 pt-[4.25rem] xs:px-5 sm:px-8 sm:pb-8 sm:pt-24 md:pt-28 lg:px-12"
     >
-      {/* Single restrained, slowly drifting atmospheric accent (compositor-only) */}
-      <motion.div
-        key={prefersReducedMotion ? 'atmosphere-static' : 'atmosphere-drift'}
+      {/* Single restrained, slowly drifting atmospheric accent (pure CSS compositor-only) */}
+      <div
         aria-hidden="true"
-        initial={false}
-        animate={
-          prefersReducedMotion
-            ? { opacity: 0.75, x: 0, y: 0 }
-            : {
-                opacity: [0.55, 0.9, 0.55],
-                x: [0, -18, 10, 0],
-                y: [0, 14, -8, 0],
-              }
-        }
-        transition={
-          prefersReducedMotion
-            ? { duration: 0 }
-            : {
-                duration: 18,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }
-        }
-        className="pointer-events-none absolute -right-32 top-16 -z-10 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(192,132,252,0.06)_0%,rgba(232,104,74,0.035)_48%,transparent_72%)] blur-3xl will-change-transform"
+        className="hero-atmosphere pointer-events-none absolute -right-32 top-16 -z-10 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(192,132,252,0.06)_0%,rgba(232,104,74,0.035)_48%,transparent_72%)] blur-3xl will-change-transform"
       />
 
-      <motion.div
-        initial={
-          prefersReducedMotion
-            ? { opacity: 1, y: 0 }
-            : { opacity: 0, y: 9 }
-        }
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: prefersReducedMotion ? 0 : 0.45,
-          ease: [0.16, 1, 0.3, 1],
-        }}
-        className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between py-2 sm:py-4"
-      >
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between py-2 sm:py-4">
         {/* Main composition */}
         <div className="my-auto grid grid-cols-1 items-center gap-6 py-3 sm:gap-9 sm:py-8 md:grid-cols-12 md:gap-8 lg:gap-10 lg:py-10">
           {/* Primary & Secondary Text Stack */}
@@ -89,7 +56,7 @@ export const HeroHome: React.FC = () => {
                 Student &amp; builder
               </span>
               <span className="inline-flex items-center gap-x-2 whitespace-nowrap">
-                <span aria-hidden="true" className="text-zinc-600">
+                <span aria-hidden="true" className="text-zinc-500">
                   ·
                 </span>
                 <span>Dhaka, Bangladesh</span>
@@ -188,13 +155,7 @@ export const HeroHome: React.FC = () => {
                 className="pointer-events-none absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-2xl border border-[#FAF5E8]/15 sm:translate-x-3 sm:translate-y-3 sm:rounded-3xl"
               />
 
-              <div
-                className={`relative transition-transform duration-500 ease-out motion-reduce:transition-none ${
-                  prefersReducedMotion
-                    ? ''
-                    : 'md:-rotate-[1deg] md:hover:rotate-0'
-                }`}
-              >
+              <div className="relative transition-transform duration-500 ease-out md:-rotate-[1deg] md:hover:rotate-0 motion-reduce:transform-none motion-reduce:transition-none">
                 <ChildhoodPortrait
                   className="w-[196px] min-[375px]:w-[214px] xs:w-[232px] sm:w-[260px] md:w-[245px] lg:w-[300px] xl:w-[325px]"
                 />
@@ -222,7 +183,7 @@ export const HeroHome: React.FC = () => {
             />
           </a>
         </footer>
-      </motion.div>
+      </div>
     </section>
   );
 };

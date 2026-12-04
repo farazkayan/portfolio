@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { ventures, VentureData } from '../data/venturesData';
 import {
@@ -111,17 +111,22 @@ const SawahVentureCard: React.FC<{ venture: VentureData }> = ({ venture }) => {
                   <span className="text-[10px] font-mono uppercase tracking-wider text-[#B5B09B]">
                     Frames
                   </span>
-                  <div className="flex items-center gap-1.5" aria-label="Available frame colour finishes">
+                  <ul
+                    className="flex items-center gap-1.5 list-none m-0 p-0"
+                    aria-label="Available frame colour finishes"
+                  >
                     {venture.frameSwatches.map((swatch) => (
-                      <span
-                        key={swatch.name}
-                        title={swatch.name}
-                        aria-label={swatch.name}
-                        className="w-3.5 h-3.5 rounded-full border border-[#F5F0DC]/35 shadow-sm"
-                        style={{ backgroundColor: swatch.hex }}
-                      />
+                      <li key={swatch.name} className="inline-flex">
+                        <span
+                          aria-hidden="true"
+                          title={swatch.name}
+                          className="w-3.5 h-3.5 rounded-full border border-[#F5F0DC]/35 shadow-sm"
+                          style={{ backgroundColor: swatch.hex }}
+                        />
+                        <span className="sr-only">{swatch.name}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               )}
             </div>
@@ -188,17 +193,43 @@ const SawahVentureCard: React.FC<{ venture: VentureData }> = ({ venture }) => {
    Palette: Warm notebook cream (#FAF5E8), Ink (#1B1917), Coral (#E8684A), Cobalt (#2F5BEA)
    ============================================================================ */
 const FarazKayanVentureCard: React.FC<{ venture: VentureData }> = ({ venture }) => {
+  const cardRef = useRef<HTMLElement | null>(null);
   const [apiResponse, setApiResponse] = useState<LatestReleaseResponse | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
-    loadLatestReleaseOnce().then((payload) => {
-      if (!active || !payload) return;
-      setApiResponse(payload);
-    });
+    const node = cardRef.current;
+
+    const triggerFetch = () => {
+      loadLatestReleaseOnce().then((payload) => {
+        if (!active || !payload) return;
+        setApiResponse(payload);
+      });
+    };
+
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      triggerFetch();
+      return () => {
+        active = false;
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          triggerFetch();
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+
+    observer.observe(node);
+
     return () => {
       active = false;
+      observer.disconnect();
     };
   }, []);
 
@@ -213,6 +244,7 @@ const FarazKayanVentureCard: React.FC<{ venture: VentureData }> = ({ venture }) 
 
   return (
     <article
+      ref={cardRef}
       aria-labelledby="venture-faraz-title"
       className="group relative h-full rounded-2xl sm:rounded-3xl bg-[#FAF5E8] border-2 border-[#1B1917] p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 shadow-[4px_4px_0px_rgba(255,255,255,0.12)] transition-transform duration-200"
     >
@@ -341,7 +373,6 @@ const FarazKayanVentureCard: React.FC<{ venture: VentureData }> = ({ venture }) 
               href={offering.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${offering.name} — ${offering.subtitle} (opens in a new tab)`}
               className="group/kit flex items-center gap-3 sm:gap-3.5 rounded-xl bg-[#FFFDF8] border-[1.5px] border-[#1B1917] p-2.5 sm:p-3 shadow-[3px_3px_0px_#1B1917] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_#1B1917] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF5E8]"
             >
               {/* Actual Product Cover Thumbnail */}
@@ -349,7 +380,7 @@ const FarazKayanVentureCard: React.FC<{ venture: VentureData }> = ({ venture }) 
                 {offering.imageUrl && !imageFailed ? (
                   <img
                     src={offering.imageUrl}
-                    alt={offering.imageAlt}
+                    alt=""
                     width="72"
                     height="72"
                     loading="lazy"
@@ -384,6 +415,7 @@ const FarazKayanVentureCard: React.FC<{ venture: VentureData }> = ({ venture }) 
                 <span className="text-xs text-[#57534E] block truncate">
                   {offering.subtitle}
                 </span>
+                <span className="sr-only"> (opens in a new tab)</span>
               </div>
             </a>
           </div>
@@ -610,14 +642,14 @@ export const VenturesSection: React.FC = () => {
       <div className="space-y-5 sm:space-y-6">
         {/* Portfolio Section Index Strip */}
         <div className="flex items-center justify-between border-b border-zinc-900 pb-3">
-          <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
+          <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
             <span className="text-[#E8684A] font-semibold" aria-hidden="true">✦</span>
-            <span className="text-zinc-700">/</span>
+            <span aria-hidden="true" className="text-zinc-600">/</span>
             <span className="uppercase tracking-widest text-zinc-300 font-medium">
               Ventures
             </span>
           </div>
-          <span className="text-xs font-mono text-zinc-500 hidden sm:inline">
+          <span className="text-xs font-mono text-zinc-400 hidden sm:inline">
             From ideas to real offerings
           </span>
         </div>

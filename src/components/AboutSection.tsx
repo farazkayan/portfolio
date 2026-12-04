@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { ActivityHeatmapSection } from './ActivityHeatmapSection';
 import {
   HandwrittenNote,
@@ -58,9 +57,9 @@ export const AboutSection: React.FC = () => {
             Clean statement (Left) + Personal story (Right)
             ---------------------------------------------------- */}
         <div>
-          <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-500 mb-3 sm:mb-4">
+          <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 mb-3 sm:mb-4">
             <span className="text-purple-400 font-semibold">01</span>
-            <span className="text-zinc-700">/</span>
+            <span aria-hidden="true" className="text-zinc-600">/</span>
             <span className="uppercase tracking-widest text-zinc-400">How this started</span>
           </div>
 
@@ -102,10 +101,10 @@ export const AboutSection: React.FC = () => {
             Clean vertical sequence on mobile, 5-card row on desktop
             ---------------------------------------------------- */}
         <div className="border-t border-zinc-900/70 pt-6 sm:pt-7">
-          <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500 mb-3 sm:mb-4">
+          <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400 mb-3 sm:mb-4">
             <div className="flex items-center gap-2">
               <span className="text-purple-400 font-semibold">02</span>
-              <span className="text-zinc-700">/</span>
+              <span aria-hidden="true" className="text-zinc-600">/</span>
               <span className="uppercase tracking-widest text-zinc-400">How I build &amp; learn</span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -123,18 +122,16 @@ export const AboutSection: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3">
             {buildSteps.map((step) => (
-              <motion.div
+              <div
                 key={step.num}
-                whileHover={{ y: -2 }}
-                transition={{ duration: 0.15 }}
-                className="group rounded-xl p-3.5 sm:p-4 bg-[#0c0c0e]/70 border border-zinc-800/70 hover:border-purple-500/35 hover:bg-[#0e0d14] transition-all duration-200 flex flex-col justify-between"
+                className="group rounded-xl p-3.5 sm:p-4 bg-[#0c0c0e]/70 border border-zinc-800/70 hover:border-purple-500/35 hover:bg-[#0e0d14] hover:-translate-y-0.5 transition-all duration-200 motion-reduce:hover:translate-y-0 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between sm:block">
-                    <span className="text-xs font-mono text-zinc-500 group-hover:text-purple-400 transition-colors font-medium">
+                    <span className="text-xs font-mono text-zinc-400 group-hover:text-purple-400 transition-colors font-medium">
                       {step.num}
                     </span>
-                    <span className="text-[10px] font-mono text-zinc-600 sm:hidden">step</span>
+                    <span className="text-[10px] font-mono text-zinc-400 sm:hidden">step</span>
                   </div>
                   <h3 className="text-sm sm:text-[15px] font-medium font-display text-white mt-1 mb-0.5 sm:mt-1 sm:mb-1 group-hover:text-purple-200 transition-colors">
                     {step.title}
@@ -143,7 +140,7 @@ export const AboutSection: React.FC = () => {
                     {step.description}
                   </p>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -155,9 +152,9 @@ export const AboutSection: React.FC = () => {
         <div className="border-t border-zinc-900/80 pt-6 sm:pt-7">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-center">
             <div className="lg:col-span-7 space-y-1.5">
-              <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-500">
+              <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400">
                 <span className="text-purple-400 font-semibold">03</span>
-                <span className="text-zinc-700">/</span>
+                <span aria-hidden="true" className="text-zinc-600">/</span>
                 <span className="uppercase tracking-widest text-zinc-400">Where I’m going</span>
               </div>
 
@@ -203,12 +200,12 @@ export const AboutSection: React.FC = () => {
         {/* Header */}
         <div>
           <div className="flex items-center justify-between border-b border-zinc-900 pb-3 mb-3">
-            <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
+            <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
               <span className="text-sky-400 font-semibold">02</span>
-              <span className="text-zinc-700">/</span>
+              <span aria-hidden="true" className="text-zinc-600">/</span>
               <span className="uppercase tracking-widest text-zinc-300">Education</span>
             </div>
-            <span className="text-xs font-mono text-zinc-500">
+            <span className="text-xs font-mono text-zinc-400">
               Dhaka, Bangladesh
             </span>
           </div>
@@ -221,15 +218,15 @@ export const AboutSection: React.FC = () => {
         {/* Timeline Progression & Cards */}
         <div className="mt-6 sm:mt-8 space-y-4 sm:space-y-5">
           {/* Desktop Horizontal Timeline Header with Cool Blue Progression */}
-          <div className="hidden md:flex items-center justify-between text-xs font-mono text-zinc-500 px-1">
+          <div className="hidden md:flex items-center justify-between text-xs font-mono text-zinc-400 px-1">
             <span className="text-zinc-400">2015</span>
             <div className="flex-1 mx-4 h-[1px] bg-gradient-to-r from-zinc-800 via-sky-500/30 to-sky-500/60" />
             <span className="text-sky-400">2024</span>
             <div className="flex-1 mx-4 h-[1px] bg-gradient-to-r from-sky-500/60 to-emerald-500/60" />
             <span className="text-emerald-400 font-medium flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               Present
-              <HandwrittenNote className="text-[14px] text-[#FAF5E8]/55 ml-1 -rotate-2">
+              <HandwrittenNote className="text-[14px] text-[#FAF5E8]/75 ml-1 -rotate-2">
                 (still figuring it out)
               </HandwrittenNote>
             </span>
@@ -275,9 +272,9 @@ export const AboutSection: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 sm:pt-5 mt-4 border-t border-zinc-900 text-xs font-mono text-zinc-500 flex items-center justify-between">
+              <div className="pt-4 sm:pt-5 mt-4 border-t border-zinc-900 text-xs font-mono text-zinc-400 flex items-center justify-between">
                 <span>Foundation</span>
-                <span className="text-sky-400/80">9 years</span>
+                <span className="text-sky-400/90">9 years</span>
               </div>
             </div>
 
@@ -316,7 +313,7 @@ export const AboutSection: React.FC = () => {
 
               <div className="pt-4 sm:pt-5 mt-4 border-t border-zinc-900 flex items-center justify-between text-xs font-mono text-zinc-400">
                 <span className="text-sky-400/90 font-medium">2024 — Present</span>
-                <span className="text-zinc-500">Python &amp; Projects</span>
+                <span className="text-zinc-400">Python &amp; Projects</span>
               </div>
             </div>
           </div>

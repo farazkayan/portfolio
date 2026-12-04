@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { LimelightNav, NavItem } from './ui/limelight-nav';
 import {
   Home,
@@ -26,8 +26,9 @@ export const Navbar: React.FC = () => {
   const [activeTab, setActiveTab] = useState(0);
   const isUserClickingRef = useRef(false);
   const clickTimeoutRef = useRef<number | null>(null);
+  const scrollRafRef = useRef<number | null>(null);
 
-  const scrollToSection = (id: string, index: number) => {
+  const scrollToSection = useCallback((id: string, index: number) => {
     isUserClickingRef.current = true;
     setActiveTab(index);
 
@@ -42,23 +43,27 @@ export const Navbar: React.FC = () => {
     if (target) {
       const navOffset = window.innerWidth < 640 ? 64 : 80;
       const targetTop = target.getBoundingClientRect().top + window.scrollY - navOffset;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({
         top: Math.max(0, targetTop),
-        behavior: 'smooth',
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
       });
       window.history.replaceState(null, '', `#${id}`);
     }
-  };
+  }, []);
 
-  // Scroll detection to highlight active item
-  const handleScroll = useCallback(() => {
+  // Scroll detection to highlight active item (rAF-throttled, no synchronous mount reflow)
+  const updateActiveSection = useCallback(() => {
+    scrollRafRef.current = null;
     if (isUserClickingRef.current) return;
 
     const triggerY = Math.min(window.innerHeight * 0.35, 300);
 
     // If near bottom of the page, activate the last tab (contact)
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 30) {
-      setActiveTab(SECTION_IDS.length - 1);
+      setActiveTab((prev) =>
+        prev === SECTION_IDS.length - 1 ? prev : SECTION_IDS.length - 1
+      );
       return;
     }
 
@@ -75,11 +80,10 @@ export const Navbar: React.FC = () => {
     );
 
     if (current) {
-      setActiveTab(current.index);
+      setActiveTab((prev) => (prev === current.index ? prev : current.index));
       return;
     }
 
-    // Default to closest section
     let closestIndex = sections[0].index;
     let closestDistance = Infinity;
     sections.forEach(({ index, rect }) => {
@@ -90,71 +94,87 @@ export const Navbar: React.FC = () => {
       }
     });
 
-    setActiveTab(closestIndex);
+    setActiveTab((prev) => (prev === closestIndex ? prev : closestIndex));
   }, []);
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+    const onScroll = () => {
+      if (scrollRafRef.current === null) {
+        scrollRafRef.current = window.requestAnimationFrame(updateActiveSection);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (window.scrollY > 0) {
+      scrollRafRef.current = window.requestAnimationFrame(updateActiveSection);
+    }
+
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', onScroll);
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
       if (clickTimeoutRef.current) {
         window.clearTimeout(clickTimeoutRef.current);
       }
     };
-  }, [handleScroll]);
+  }, [updateActiveSection]);
 
-  // Nav items with Faraz's components and names
-  const customNavItems: NavItem[] = [
-    {
-      id: 'home',
-      icon: <Home />,
-      label: 'Home',
-      onClick: () => scrollToSection('home', 0),
-    },
-    {
-      id: 'about',
-      icon: <User />,
-      label: 'About',
-      onClick: () => scrollToSection('about', 1),
-    },
-    {
-      id: 'education',
-      icon: <GraduationCap />,
-      label: 'Education',
-      onClick: () => scrollToSection('education', 2),
-    },
-    {
-      id: 'ventures',
-      icon: <Store />,
-      label: 'Ventures',
-      onClick: () => scrollToSection('ventures', 3),
-    },
-    {
-      id: 'skills',
-      icon: <Code2 />,
-      label: 'Skills',
-      onClick: () => scrollToSection('skills', 4),
-    },
-    {
-      id: 'projects',
-      icon: <FolderKanban />,
-      label: 'Projects',
-      onClick: () => scrollToSection('projects', 5),
-    },
-    {
-      id: 'hobbies',
-      icon: <Gamepad2 />,
-      label: 'Hobbies',
-      onClick: () => scrollToSection('hobbies', 6),
-    },
-    {
-      id: 'contact',
-      icon: <Mail />,
-      label: 'Contact',
-      onClick: () => scrollToSection('contact', 7),
-    },
-  ];
+  // Memoized nav items to avoid re-triggering LimelightNav layout measurement on re-renders
+  const customNavItems: NavItem[] = useMemo(
+    () => [
+      {
+        id: 'home',
+        icon: <Home />,
+        label: 'Home',
+        onClick: () => scrollToSection('home', 0),
+      },
+      {
+        id: 'about',
+        icon: <User />,
+        label: 'About',
+        onClick: () => scrollToSection('about', 1),
+      },
+      {
+        id: 'education',
+        icon: <GraduationCap />,
+        label: 'Education',
+        onClick: () => scrollToSection('education', 2),
+      },
+      {
+        id: 'ventures',
+        icon: <Store />,
+        label: 'Ventures',
+        onClick: () => scrollToSection('ventures', 3),
+      },
+      {
+        id: 'skills',
+        icon: <Code2 />,
+        label: 'Skills',
+        onClick: () => scrollToSection('skills', 4),
+      },
+      {
+        id: 'projects',
+        icon: <FolderKanban />,
+        label: 'Projects',
+        onClick: () => scrollToSection('projects', 5),
+      },
+      {
+        id: 'hobbies',
+        icon: <Gamepad2 />,
+        label: 'Hobbies',
+        onClick: () => scrollToSection('hobbies', 6),
+      },
+      {
+        id: 'contact',
+        icon: <Mail />,
+        label: 'Contact',
+        onClick: () => scrollToSection('contact', 7),
+      },
+    ],
+    [scrollToSection]
+  );
 
   return (
     <>
@@ -166,7 +186,7 @@ export const Navbar: React.FC = () => {
           scrollToSection('home', 0);
         }}
         className="fixed top-5 left-6 sm:left-8 z-50 hidden lg:flex items-center gap-2 group text-zinc-300 hover:text-white transition-colors"
-        aria-label="Faraz Kayan Haque Home"
+        aria-label="FKH — Faraz Kayan Haque Home"
       >
         <div className="w-8 h-8 rounded-full border border-zinc-800/80 bg-[#1c1c22]/90 backdrop-blur-md flex items-center justify-center font-display font-semibold text-xs tracking-wider text-zinc-300 group-hover:border-zinc-500/50 group-hover:text-white transition-colors shadow-sm">
           FKH
@@ -179,7 +199,7 @@ export const Navbar: React.FC = () => {
           className="bg-secondary dark:bg-card/50 dark:border-accent/50 rounded-xl shadow-2xl backdrop-blur-md max-w-full"
           items={customNavItems}
           activeIndex={activeTab}
-          onTabChange={(index) => setActiveTab(index)}
+          onTabChange={setActiveTab}
         />
       </div>
     </>

@@ -83,7 +83,7 @@ export const ventures: VentureData[] = [
     primaryAction: {
       label: 'Explore Digital Products',
       url: 'https://shop.farazkh.dev',
-      ariaLabel: 'Explore Faraz Kayan Digital Products storefront',
+      ariaLabel: 'Explore Digital Products — Faraz Kayan storefront',
     },
   },
 ];

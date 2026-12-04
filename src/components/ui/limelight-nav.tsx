@@ -1,4 +1,4 @@
-import React, { useState, useRef, useLayoutEffect, useEffect, cloneElement } from 'react';
+import React, { useState, useRef, useEffect, useCallback, cloneElement } from 'react';
 
 // --- Internal Types and Defaults ---
 
@@ -60,51 +60,68 @@ export const LimelightNav = ({
 }: LimelightNavProps) => {
   const [internalActiveIndex, setInternalActiveIndex] = useState(defaultActiveIndex);
   const activeIndex = controlledActiveIndex !== undefined ? controlledActiveIndex : internalActiveIndex;
-  const [isReady, setIsReady] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
   const navItemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const limelightRef = useRef<HTMLDivElement | null>(null);
+  const hasPositionedRef = useRef(false);
+  const measureRafRef = useRef<number | null>(null);
 
-  const updateLimelight = () => {
-    const limelight = limelightRef.current;
-    const activeItem = navItemRefs.current[activeIndex];
+  const scheduleLimelightUpdate = useCallback(() => {
+    if (measureRafRef.current !== null) return;
+    measureRafRef.current = window.requestAnimationFrame(() => {
+      measureRafRef.current = null;
+      const limelight = limelightRef.current;
+      const activeItem = navItemRefs.current[activeIndex];
+      if (!limelight || !activeItem) return;
 
-    if (limelight && activeItem) {
+      // Single read phase before writes
       const itemWidth = activeItem.offsetWidth;
-      // Limelight spans across the active item (icon + label)
+      const itemLeft = activeItem.offsetLeft;
       const limelightWidth = Math.max(36, itemWidth - 8);
-      const newLeft = activeItem.offsetLeft + itemWidth / 2 - limelightWidth / 2;
+      const newLeft = itemLeft + itemWidth / 2 - limelightWidth / 2;
 
       limelight.style.width = `${limelightWidth}px`;
-      limelight.style.left = `${newLeft}px`;
+      limelight.style.transform = `translate3d(${newLeft}px, 0, 0)`;
+      limelight.style.opacity = '1';
 
-      if (!isReady) {
-        setIsReady(true);
+      if (!hasPositionedRef.current) {
+        hasPositionedRef.current = true;
+        window.requestAnimationFrame(() => {
+          if (limelightRef.current) {
+            limelightRef.current.classList.add(
+              'transition-[transform,width]',
+              'duration-300',
+              'ease-out'
+            );
+          }
+        });
       }
-    }
-  };
-
-  useLayoutEffect(() => {
-    if (items.length === 0) return;
-
-    updateLimelight();
-    const frameId = requestAnimationFrame(updateLimelight);
-    const timer1 = setTimeout(updateLimelight, 80);
-    const timer2 = setTimeout(updateLimelight, 280);
-
-    return () => {
-      cancelAnimationFrame(frameId);
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-    };
-  }, [activeIndex, items]);
+    });
+  }, [activeIndex]);
 
   useEffect(() => {
-    const handleResize = () => {
-      updateLimelight();
+    if (items.length === 0) return;
+    scheduleLimelightUpdate();
+
+    return () => {
+      if (measureRafRef.current !== null) {
+        window.cancelAnimationFrame(measureRafRef.current);
+        measureRafRef.current = null;
+      }
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [activeIndex]);
+  }, [activeIndex, items.length, scheduleLimelightUpdate]);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || typeof ResizeObserver === 'undefined') return;
+
+    const ro = new ResizeObserver(() => {
+      scheduleLimelightUpdate();
+    });
+    ro.observe(nav);
+
+    return () => ro.disconnect();
+  }, [scheduleLimelightUpdate]);
 
   if (items.length === 0) {
     return null;
@@ -118,6 +135,7 @@ export const LimelightNav = ({
 
   return (
     <nav
+      ref={navRef}
       aria-label="Primary navigation"
       className={`relative inline-flex items-center h-12 xs:h-13 sm:h-16 rounded-xl bg-card text-foreground border px-1 xs:px-1.5 sm:px-2 shadow-2xl backdrop-blur-md ${className}`}
     >
@@ -130,7 +148,6 @@ export const LimelightNav = ({
               navItemRefs.current[index] = el;
             }}
             href={`#${id}`}
-            role="link"
             tabIndex={0}
             aria-current={isActive ? 'page' : undefined}
             onKeyDown={(e) => {
@@ -154,7 +171,8 @@ export const LimelightNav = ({
             title={label}
           >
             <span className="flex items-center justify-center">
-              {cloneElement(icon as React.ReactElement<{ className?: string }>, {
+              {cloneElement(icon as React.ReactElement<{ className?: string; 'aria-hidden'?: boolean }>, {
+                'aria-hidden': true,
                 className: `w-[18px] h-[18px] xs:w-5 xs:h-5 sm:w-[22px] sm:h-[22px] transition-all duration-200 ease-in-out shrink-0 ${
                   isActive ? 'opacity-100 text-white scale-105' : 'opacity-40 text-zinc-400 hover:opacity-75'
                 } ${(icon.props as { className?: string })?.className || ''} ${iconClassName || ''}`,
@@ -163,6 +181,7 @@ export const LimelightNav = ({
               {/* Show the active page title in the navigation bar on tablet and desktop */}
               {label && (
                 <span
+                  onTransitionEnd={isActive ? scheduleLimelightUpdate : undefined}
                   className={`overflow-hidden whitespace-nowrap text-xs sm:text-[13px] font-medium tracking-tight text-white transition-all duration-300 ease-out select-none ${
                     isActive
                       ? 'hidden sm:inline-block max-w-[120px] opacity-100 ml-1.5 sm:ml-2'
@@ -179,10 +198,9 @@ export const LimelightNav = ({
 
       <div
         ref={limelightRef}
-        className={`absolute top-0 z-10 h-[4.5px] sm:h-[5px] rounded-full bg-primary shadow-[0_45px_15px_var(--primary)] ${
-          isReady ? 'transition-[left,width] duration-300 ease-out' : ''
-        } ${limelightClassName}`}
-        style={{ left: '-999px', width: '36px' }}
+        aria-hidden="true"
+        className={`absolute top-0 left-0 z-10 h-[4.5px] sm:h-[5px] rounded-full bg-primary shadow-[0_45px_15px_var(--primary)] will-change-transform ${limelightClassName}`}
+        style={{ transform: 'translate3d(0, 0, 0)', width: '36px', opacity: 0 }}
       >
         <div className="absolute left-[-25%] top-[5px] w-[150%] h-14 [clip-path:polygon(5%_100%,25%_0,75%_0,95%_100%)] bg-gradient-to-b from-primary/30 to-transparent pointer-events-none" />
       </div>

@@ -1,75 +1,105 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import gsap from 'gsap';
-import { PARTICLE_COUNT, MORPH_DATA } from '../data/halftoneMorphData';
+import {
+  decodeMorphBinary,
+  interpolateMorphProgress,
+  MORPH_STRIDE,
+} from '../utils/portraitMorph';
 
 interface ChildhoodPortraitProps {
   className?: string;
 }
 
+interface LoadedMorphPayload {
+  data: Float32Array;
+  particleCount: number;
+}
+
+let cachedMorphPromise: Promise<LoadedMorphPayload> | null = null;
+
+function loadMorphDataOnce(): Promise<LoadedMorphPayload> {
+  if (!cachedMorphPromise) {
+    cachedMorphPromise = fetch('/halftone-morph.bin')
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.arrayBuffer();
+      })
+      .then((buffer) => decodeMorphBinary(buffer))
+      .catch(async () => {
+        const mod = await import('../data/halftoneMorphData');
+        return {
+          data: mod.MORPH_DATA,
+          particleCount: mod.PARTICLE_COUNT,
+        };
+      });
+  }
+  return cachedMorphPromise;
+}
+
+const LOGICAL_WIDTH = 720;
+const LOGICAL_HEIGHT = 960;
+
 export const ChildhoodPortrait: React.FC<ChildhoodPortraitProps> = ({ className = '' }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const tweenRef = useRef<gsap.core.Tween | null>(null);
-  const animProgressRef = useRef({ progress: 0 });
+  const morphPayloadRef = useRef<LoadedMorphPayload | null>(null);
+  const tweenRafRef = useRef<number | null>(null);
+  const animProgressRef = useRef(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
   // -------------------------------------------------------------------------
-  // High-performance batched Path2D frame renderer (runs buttery-smooth 60+ FPS)
+  // High-performance batched Path2D frame renderer (60+ FPS, dynamically scaled)
   // -------------------------------------------------------------------------
   const renderFrame = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const payload = morphPayloadRef.current;
+    if (!canvas || !payload) return;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
-    const t = animProgressRef.current.progress;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const width = 720;
-    const height = 960;
+    const t = animProgressRef.current;
+    const scaleX = canvas.width / LOGICAL_WIDTH;
+    const scaleY = canvas.height / LOGICAL_HEIGHT;
 
-    // Reset transform & clear canvas with warm darkroom paper tone
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
     ctx.fillStyle = '#eae6de';
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Radial stagger window: waves out from center
     const staggerWindow = 0.38;
     const invWindow = 1 - staggerWindow;
 
-    // Ink palettes
     const baseColor = '#101827';
-    const scatterColor = '#3b1d5a'; // subtle kinetic violet warmth during peak flight
+    const scatterColor = '#3b1d5a';
 
-    // Batch circles into two Path2D instances for sub-millisecond drawing
     const basePath = new Path2D();
     const scatterPath = new Path2D();
     let hasScatter = false;
 
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      const idx = i * 9;
-      const x1 = MORPH_DATA[idx];
-      const y1 = MORPH_DATA[idx + 1];
-      const r1 = MORPH_DATA[idx + 2];
-      const x2 = MORPH_DATA[idx + 3];
-      const y2 = MORPH_DATA[idx + 4];
-      const r2 = MORPH_DATA[idx + 5];
-      const sx = MORPH_DATA[idx + 6];
-      const sy = MORPH_DATA[idx + 7];
-      const delay = MORPH_DATA[idx + 8];
+    const { data, particleCount } = payload;
 
-      // Local particle progress with radial delay
+    for (let i = 0; i < particleCount; i++) {
+      const idx = i * MORPH_STRIDE;
+      const x1 = data[idx];
+      const y1 = data[idx + 1];
+      const r1 = data[idx + 2];
+      const x2 = data[idx + 3];
+      const y2 = data[idx + 4];
+      const r2 = data[idx + 5];
+      const sx = data[idx + 6];
+      const sy = data[idx + 7];
+      const delay = data[idx + 8];
+
       const localT = Math.max(0, Math.min(1, (t - delay * staggerWindow) / invWindow));
+      const ease =
+        localT < 0.5
+          ? 4 * localT * localT * localT
+          : 1 - Math.pow(-2 * localT + 2, 3) / 2;
 
-      // Organic ease curve with momentum (cubic in-out)
-      const ease = localT < 0.5
-        ? 4 * localT * localT * localT
-        : 1 - Math.pow(-2 * localT + 2, 3) / 2;
-
-      // Parabolic flight arc
       const arc = prefersReducedMotion ? 0 : Math.sin(localT * Math.PI);
 
       const x = x1 + (x2 - x1) * ease + sx * arc;
@@ -97,35 +127,68 @@ export const ChildhoodPortrait: React.FC<ChildhoodPortraitProps> = ({ className 
     }
   }, []);
 
+  const syncCanvasDimensions = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const cssWidth = rect.width > 0 ? rect.width : 240;
+    const targetWidth = Math.min(Math.round(LOGICAL_WIDTH * dpr), Math.max(240, Math.round(cssWidth * dpr)));
+    const targetHeight = Math.round((targetWidth * LOGICAL_HEIGHT) / LOGICAL_WIDTH);
+
+    if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+    }
+  }, []);
+
   // -------------------------------------------------------------------------
-  // Handle Canvas Resize, DPR, and Initial Paint
+  // Load binary halftone payload asynchronously after initial paint
   // -------------------------------------------------------------------------
   useEffect(() => {
-    const handleCanvasSetup = () => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
+    let active = true;
+    let resizeRaf: number | null = null;
+    let initRaf: number | null = null;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(720 * dpr);
-      canvas.height = Math.round(960 * dpr);
-
+    const paintWhenReady = () => {
+      if (!active) return;
+      syncCanvasDimensions();
       renderFrame();
     };
 
-    handleCanvasSetup();
-    window.addEventListener('resize', handleCanvasSetup, { passive: true });
+    initRaf = window.requestAnimationFrame(() => {
+      loadMorphDataOnce().then((payload) => {
+        if (!active) return;
+        morphPayloadRef.current = payload;
+        paintWhenReady();
+      });
+    });
+
+    const handleResize = () => {
+      if (resizeRaf !== null) return;
+      resizeRaf = window.requestAnimationFrame(() => {
+        resizeRaf = null;
+        paintWhenReady();
+      });
+    };
+
+    window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
-      window.removeEventListener('resize', handleCanvasSetup);
-      if (tweenRef.current) {
-        tweenRef.current.kill();
-        tweenRef.current = null;
+      active = false;
+      window.removeEventListener('resize', handleResize);
+      if (initRaf !== null) window.cancelAnimationFrame(initRaf);
+      if (resizeRaf !== null) window.cancelAnimationFrame(resizeRaf);
+      if (tweenRafRef.current !== null) {
+        window.cancelAnimationFrame(tweenRafRef.current);
+        tweenRafRef.current = null;
       }
     };
-  }, [renderFrame]);
+  }, [renderFrame, syncCanvasDimensions]);
 
   // -------------------------------------------------------------------------
-  // Parallax on mouse move
+  // Parallax on mouse move (desktop fine-pointer only)
   // -------------------------------------------------------------------------
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -141,15 +204,6 @@ export const ChildhoodPortrait: React.FC<ChildhoodPortraitProps> = ({ className 
     let currentX = 0;
     let currentY = 0;
 
-    const handleMouseMove = (e: MouseEvent) => {
-      const { innerWidth, innerHeight } = window;
-      const normX = (e.clientX - innerWidth / 2) / (innerWidth / 2);
-      const normY = (e.clientY - innerHeight / 2) / (innerHeight / 2);
-      targetX = normX * 4;
-      targetY = normY * 4;
-      if (!rafId) rafId = requestAnimationFrame(updateParallax);
-    };
-
     const updateParallax = () => {
       currentX += (targetX - currentX) * 0.12;
       currentY += (targetY - currentY) * 0.12;
@@ -164,6 +218,15 @@ export const ChildhoodPortrait: React.FC<ChildhoodPortraitProps> = ({ className 
       }
     };
 
+    const handleMouseMove = (e: MouseEvent) => {
+      const { innerWidth, innerHeight } = window;
+      const normX = (e.clientX - innerWidth / 2) / (innerWidth / 2);
+      const normY = (e.clientY - innerHeight / 2) / (innerHeight / 2);
+      targetX = normX * 4;
+      targetY = normY * 4;
+      if (!rafId) rafId = requestAnimationFrame(updateParallax);
+    };
+
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
@@ -172,31 +235,47 @@ export const ChildhoodPortrait: React.FC<ChildhoodPortraitProps> = ({ className 
   }, []);
 
   // -------------------------------------------------------------------------
-  // Morph Transition Trigger using GSAP
+  // Zero-dependency cubic ease-out morph transition (replaces GSAP)
   // -------------------------------------------------------------------------
-  const triggerMorph = useCallback((toHoverState: boolean) => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration = prefersReducedMotion ? 0.18 : 1.15;
-    const targetValue = toHoverState ? 1 : 0;
+  const triggerMorph = useCallback(
+    (toHoverState: boolean) => {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const durationMs = prefersReducedMotion ? 180 : 1150;
+      const targetValue = toHoverState ? 1 : 0;
+      const startValue = animProgressRef.current;
 
-    setIsHovered(toHoverState);
-    setIsAnimating(true);
+      setIsHovered(toHoverState);
+      setIsAnimating(true);
 
-    if (tweenRef.current) {
-      tweenRef.current.kill();
-    }
+      if (tweenRafRef.current !== null) {
+        window.cancelAnimationFrame(tweenRafRef.current);
+        tweenRafRef.current = null;
+      }
 
-    tweenRef.current = gsap.to(animProgressRef.current, {
-      progress: targetValue,
-      duration,
-      ease: 'power3.out',
-      onUpdate: renderFrame,
-      onComplete: () => {
-        setIsAnimating(false);
+      const startTime = performance.now();
+
+      const step = (now: number) => {
+        const { progress, done } = interpolateMorphProgress(
+          startValue,
+          targetValue,
+          now - startTime,
+          durationMs
+        );
+        animProgressRef.current = progress;
         renderFrame();
-      },
-    });
-  }, [renderFrame]);
+
+        if (!done) {
+          tweenRafRef.current = window.requestAnimationFrame(step);
+        } else {
+          tweenRafRef.current = null;
+          setIsAnimating(false);
+        }
+      };
+
+      tweenRafRef.current = window.requestAnimationFrame(step);
+    },
+    [renderFrame]
+  );
 
   const handlePointerEnter = (e: React.PointerEvent) => {
     if (e.pointerType === 'mouse') {
@@ -211,7 +290,6 @@ export const ChildhoodPortrait: React.FC<ChildhoodPortraitProps> = ({ className 
   };
 
   const handleClick = () => {
-    // Allows intentional tap-to-toggle on mobile and touchscreens
     triggerMorph(!isHovered);
   };
 
@@ -231,48 +309,44 @@ export const ChildhoodPortrait: React.FC<ChildhoodPortraitProps> = ({ className 
 
       {/* Main Photo Card Container */}
       <div
-        className={`photo-card relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[#f4f1ea] border border-white/25 p-2.5 sm:p-3 shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:shadow-[0_24px_56px_rgba(192,132,252,0.18)] group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 active:scale-[0.99] motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#141418] ${
+        className={`photo-card relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[#f4f1ea] border border-white/25 p-2.5 sm:p-3 shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:shadow-[0_24px_56px_rgba(192,132,252,0.18)] group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 active:scale-[0.99] motion-reduce:active:scale-100 cursor-pointer focus-within:ring-2 focus-within:ring-purple-400 focus-within:ring-offset-2 focus-within:ring-offset-[#141418] ${
           isAnimating ? 'will-change-transform' : ''
         }`}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
-        onClick={handleClick}
-        role="button"
-        tabIndex={0}
-        aria-pressed={isHovered}
-        aria-label="Interactive morphing halftone childhood portrait. Hover, tap, or press Enter to transform."
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            triggerMorph(!isHovered);
-          }
-        }}
       >
-        <span className="sr-only">
-          Interactive halftone portrait of Faraz as a child, morphing between two states.
-        </span>
-
         {/* Subtle halftone paper texture overlay */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(#0000000a_1px,transparent_1px)] [background-size:6px_6px] opacity-70 z-10"
         />
 
-        {/* 60FPS Halftone Morphing Canvas with fixed aspect ratio */}
-        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#eae6de] ring-1 ring-black/[0.06]">
-          <canvas
-            ref={canvasRef}
-            className="w-full h-full object-cover block pointer-events-none"
-            aria-hidden="true"
-          />
-        </div>
+        {/* 60FPS Halftone Morphing Canvas with fixed aspect ratio — native button covers entire card via ::after */}
+        <button
+          type="button"
+          onClick={handleClick}
+          aria-pressed={isHovered}
+          aria-label="Interactive morphing halftone childhood portrait. Hover, tap, or press Enter to transform."
+          className="block w-full p-0 m-0 border-0 bg-transparent text-left cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:z-20"
+        >
+          <span className="block relative aspect-[3/4] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#eae6de] ring-1 ring-black/[0.06]">
+            <canvas
+              ref={canvasRef}
+              className="w-full h-full object-cover block pointer-events-none"
+              aria-hidden="true"
+            />
+          </span>
+        </button>
 
-        {/* Minimal editorial caption with micro-interaction */}
-        <div className="mt-2 sm:mt-2.5 flex items-center justify-between px-1 text-[10px] sm:text-[11px] font-mono select-none">
+        {/* Minimal editorial caption with micro-interaction (sibling outside button) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none mt-2 sm:mt-2.5 flex items-center justify-between px-1 text-[10px] sm:text-[11px] font-mono select-none"
+        >
           <span className="tracking-widest uppercase text-zinc-800 font-medium transition-colors duration-300 group-hover:text-purple-900">
             ME
           </span>
-          <span className="text-zinc-600 tracking-wider text-[9px] uppercase transition-opacity duration-300 opacity-80 group-hover:opacity-100">
+          <span className="text-zinc-700 tracking-wider text-[9px] uppercase transition-opacity duration-300 opacity-85 group-hover:opacity-100">
             {isHovered ? 'State II' : 'Hover / Tap'}
           </span>
         </div>

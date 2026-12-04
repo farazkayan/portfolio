@@ -1,5 +1,33 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+
+function useRevealOnce(enabled: boolean) {
+  const ref = useRef<SVGSVGElement | null>(null);
+  const [visible, setVisible] = useState(!enabled);
+
+  useEffect(() => {
+    if (!enabled || visible) return;
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.01 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [enabled, visible]);
+
+  return { ref, visible };
+}
 
 interface SketchUnderlineProps {
   className?: string;
@@ -17,7 +45,7 @@ export const SketchUnderline: React.FC<SketchUnderlineProps> = ({
   revealOnView = true,
   hoverOnly = false,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const { ref, visible } = useRevealOnce(revealOnView && !hoverOnly);
 
   const paths: Record<NonNullable<SketchUnderlineProps['variant']>, string> = {
     squiggle:
@@ -49,30 +77,22 @@ export const SketchUnderline: React.FC<SketchUnderlineProps> = ({
 
   return (
     <svg
+      ref={ref}
       aria-hidden="true"
       viewBox="0 0 148 12"
       fill="none"
       preserveAspectRatio="none"
       className={`pointer-events-none block h-[7px] w-full ${className}`}
     >
-      <motion.path
+      <path
         d={paths[variant]}
+        pathLength={1}
         stroke="currentColor"
         strokeWidth="1.9"
         strokeLinecap="round"
         strokeLinejoin="round"
-        initial={
-          prefersReducedMotion
-            ? { pathLength: 1, opacity: 1 }
-            : { pathLength: 0, opacity: 0.35 }
-        }
-        animate={revealOnView ? undefined : { pathLength: 1, opacity: 1 }}
-        whileInView={revealOnView ? { pathLength: 1, opacity: 1 } : undefined}
-        viewport={{ once: true, amount: 'some' }}
-        transition={{
-          duration: prefersReducedMotion ? 0 : 0.6,
-          ease: [0.16, 1, 0.3, 1],
-        }}
+        data-visible={visible ? 'true' : 'false'}
+        className={revealOnView ? 'sketch-draw-reveal' : 'sketch-draw-immediate'}
       />
     </svg>
   );
@@ -94,7 +114,7 @@ export const SketchArrow: React.FC<SketchArrowProps> = ({
   width = 28,
   height = 20,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const { ref, visible } = useRevealOnce(true);
 
   const shapes: Record<
     NonNullable<SketchArrowProps['direction']>,
@@ -122,6 +142,7 @@ export const SketchArrow: React.FC<SketchArrowProps> = ({
 
   return (
     <svg
+      ref={ref}
       aria-hidden="true"
       width={width}
       height={height}
@@ -129,20 +150,15 @@ export const SketchArrow: React.FC<SketchArrowProps> = ({
       fill="none"
       className={`pointer-events-none shrink-0 ${className}`}
     >
-      <motion.path
+      <path
         d={shape.d}
+        pathLength={1}
         stroke="currentColor"
         strokeWidth="1.65"
         strokeLinecap="round"
         strokeLinejoin="round"
-        initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
-        whileInView={{ pathLength: 1 }}
-        viewport={{ once: true, amount: 'some' }}
-        transition={{
-          duration: prefersReducedMotion ? 0 : 0.55,
-          delay: prefersReducedMotion ? 0 : 0.1,
-          ease: [0.16, 1, 0.3, 1],
-        }}
+        data-visible={visible ? 'true' : 'false'}
+        className="sketch-arrow-reveal"
       />
     </svg>
   );
@@ -262,4 +278,3 @@ export const MakerMark: React.FC<{ className?: string; size?: number }> = ({
     <circle cx="18.2" cy="5.8" r="1.4" fill="#E8684A" fillOpacity="0.9" />
   </svg>
 );
-

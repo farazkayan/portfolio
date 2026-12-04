@@ -30,7 +30,7 @@ export const ProjectCoverArtwork: React.FC<ProjectCoverArtworkProps> = ({
               ? ''
               : 'transition-transform duration-500 ease-out group-hover/card:scale-[1.025] motion-reduce:transition-none'
           }`}
-          loading="eager"
+          loading={isModal ? 'eager' : 'lazy'}
           decoding="async"
         />
         {isModal && (
@@ -111,13 +111,13 @@ export const ProjectCoverArtwork: React.FC<ProjectCoverArtworkProps> = ({
         {/* Quiet corner typographic editorial marks */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-3.5 top-3 font-mono text-[9.5px] tracking-[0.16em] text-zinc-500 uppercase"
+          className="pointer-events-none absolute left-3.5 top-3 font-mono text-[9.5px] tracking-[0.16em] text-zinc-400 uppercase"
         >
           Local Wi-Fi
         </span>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-3 right-3.5 font-mono text-[9.5px] tracking-[0.14em] text-zinc-500 uppercase"
+          className="pointer-events-none absolute bottom-3 right-3.5 font-mono text-[9.5px] tracking-[0.14em] text-zinc-400 uppercase"
         >
           Audio Mesh
         </span>
@@ -132,9 +132,9 @@ export const ProjectCoverArtwork: React.FC<ProjectCoverArtworkProps> = ({
         >
           <img
             src={project.logoUrl}
-            alt="SoundMesh acoustic emblem"
+            alt={isModal ? 'SoundMesh acoustic emblem' : ''}
             className="h-full w-full object-contain"
-            loading="eager"
+            loading={isModal ? 'eager' : 'lazy'}
             decoding="async"
           />
         </div>
@@ -191,13 +191,13 @@ export const ProjectCoverArtwork: React.FC<ProjectCoverArtworkProps> = ({
 
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-3.5 top-3 font-mono text-[9.5px] tracking-[0.16em] text-zinc-500 uppercase"
+          className="pointer-events-none absolute left-3.5 top-3 font-mono text-[9.5px] tracking-[0.16em] text-zinc-400 uppercase"
         >
           Coordinates
         </span>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-3 right-3.5 font-mono text-[9.5px] tracking-[0.14em] text-zinc-500 uppercase"
+          className="pointer-events-none absolute bottom-3 right-3.5 font-mono text-[9.5px] tracking-[0.14em] text-zinc-400 uppercase"
         >
           Private Vault
         </span>
@@ -212,9 +212,9 @@ export const ProjectCoverArtwork: React.FC<ProjectCoverArtworkProps> = ({
         >
           <img
             src={project.logoUrl}
-            alt="Avero bronze crest emblem"
+            alt={isModal ? 'Avero bronze crest emblem' : ''}
             className="h-full w-full object-cover"
-            loading="eager"
+            loading={isModal ? 'eager' : 'lazy'}
             decoding="async"
           />
         </div>
@@ -273,13 +273,13 @@ export const ProjectCoverArtwork: React.FC<ProjectCoverArtworkProps> = ({
 
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-3.5 top-3 font-mono text-[9.5px] tracking-[0.16em] text-zinc-500 uppercase"
+        className="pointer-events-none absolute left-3.5 top-3 font-mono text-[9.5px] tracking-[0.16em] text-zinc-400 uppercase"
       >
         Native Qt
       </span>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-3 right-3.5 font-mono text-[9.5px] tracking-[0.14em] text-zinc-500 uppercase"
+        className="pointer-events-none absolute bottom-3 right-3.5 font-mono text-[9.5px] tracking-[0.14em] text-zinc-400 uppercase"
       >
         Desktop Tool
       </span>
@@ -294,9 +294,9 @@ export const ProjectCoverArtwork: React.FC<ProjectCoverArtworkProps> = ({
       >
         <img
           src={project.logoUrl}
-          alt="Nexus workflow emblem"
+          alt={isModal ? 'Nexus workflow emblem' : ''}
           className="h-full w-full object-cover"
-          loading="eager"
+          loading={isModal ? 'eager' : 'lazy'}
           decoding="async"
         />
       </div>

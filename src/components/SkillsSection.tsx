@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   HandwrittenNote,
   SketchArrow,
@@ -386,15 +385,15 @@ export const SkillsSection: React.FC = () => {
             ==================================================== */}
         <div className="mb-6 sm:mb-8 space-y-2.5">
           <div className="flex items-center justify-between border-b border-zinc-900 pb-3">
-            <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
+            <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
               <span className="text-teal-400 font-semibold">03</span>
-              <span className="text-zinc-700">/</span>
+              <span aria-hidden="true" className="text-zinc-600">/</span>
               <span className="uppercase tracking-widest text-zinc-300 font-medium">
                 The Toolkit
               </span>
             </div>
 
-            <span className="text-xs font-mono text-zinc-500 hidden sm:inline">
+            <span className="text-xs font-mono text-zinc-400 hidden sm:inline">
               Most of these started with me needing something.
             </span>
           </div>
@@ -496,88 +495,79 @@ export const SkillsSection: React.FC = () => {
                 <span className="uppercase tracking-widest text-teal-400 font-medium">
                   Selected tool
                 </span>
-                <span className="text-zinc-500 truncate">
+                <span className="text-zinc-400 truncate">
                   {selectedSkill.category}
                 </span>
               </div>
 
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={selectedSkill.id}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.15 }}
-                  className="space-y-4"
-                >
-                  {/* Skill Title & Core Metadata (unboxed) */}
-                  <div className="space-y-1">
-                    <div className="flex items-baseline justify-between gap-3 flex-wrap">
-                      <h4 className="relative inline-block pb-1 text-2xl sm:text-[1.75rem] font-medium tracking-tight text-white font-display">
-                        {selectedSkill.name}
-                        <SketchUnderline
-                          variant="arc"
-                          revealOnView={false}
-                          className="absolute left-0 -bottom-0.5 text-teal-400/60"
-                        />
-                      </h4>
-                      {selectedSkill.isCore && (
-                        <span className="text-[11px] font-mono text-teal-400/90">
-                          Core stack
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Used In (clean typographic list with separators, zero pill clutter) */}
-                  <div className="space-y-1.5 pt-3.5 border-t border-zinc-800/70">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 block">
-                      Used in
-                    </span>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-200 font-medium">
-                      {selectedSkill.usedIn.map((project, idx) => (
-                        <React.Fragment key={project}>
-                          {idx > 0 && (
-                            <span aria-hidden="true" className="text-zinc-600">
-                              ·
-                            </span>
-                          )}
-                          <span>{project}</span>
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Context / Usage */}
-                  <div className="space-y-1.5 pt-3.5 border-t border-zinc-800/70">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 block">
-                      What I used it for
-                    </span>
-                    <p className="text-sm text-zinc-300 leading-relaxed font-normal">
-                      {selectedSkill.whatUsedFor}
-                    </p>
-                  </div>
-
-                  {/* Optional Personal Note */}
-                  {selectedSkill.note && (
-                    <div className="pt-3 border-t border-zinc-800/70 flex items-center gap-2 text-xs font-mono text-teal-300/90">
-                      <SketchArrow
-                        direction="right-down"
-                        width={16}
-                        height={12}
-                        className="text-teal-400/80 shrink-0"
+              <div key={selectedSkill.id} className="space-y-4">
+                {/* Skill Title & Core Metadata (unboxed) */}
+                <div className="space-y-1">
+                  <div className="flex items-baseline justify-between gap-3 flex-wrap">
+                    <h4 className="relative inline-block pb-1 text-2xl sm:text-[1.75rem] font-medium tracking-tight text-white font-display">
+                      {selectedSkill.name}
+                      <SketchUnderline
+                        variant="arc"
+                        revealOnView={false}
+                        className="absolute left-0 -bottom-0.5 text-teal-400/60"
                       />
-                      <span>{selectedSkill.note}</span>
-                    </div>
-                  )}
-                </motion.div>
-              </AnimatePresence>
+                    </h4>
+                    {selectedSkill.isCore && (
+                      <span className="text-[11px] font-mono text-teal-400/90">
+                        Core stack
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Used In (clean typographic list with separators, zero pill clutter) */}
+                <div className="space-y-1.5 pt-3.5 border-t border-zinc-800/70">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block">
+                    Used in
+                  </span>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-200 font-medium">
+                    {selectedSkill.usedIn.map((project, idx) => (
+                      <React.Fragment key={project}>
+                        {idx > 0 && (
+                          <span aria-hidden="true" className="text-zinc-600">
+                            ·
+                          </span>
+                        )}
+                        <span>{project}</span>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Context / Usage */}
+                <div className="space-y-1.5 pt-3.5 border-t border-zinc-800/70">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block">
+                    What I used it for
+                  </span>
+                  <p className="text-sm text-zinc-300 leading-relaxed font-normal">
+                    {selectedSkill.whatUsedFor}
+                  </p>
+                </div>
+
+                {/* Optional Personal Note */}
+                {selectedSkill.note && (
+                  <div className="pt-3 border-t border-zinc-800/70 flex items-center gap-2 text-xs font-mono text-teal-300/90">
+                    <SketchArrow
+                      direction="right-down"
+                      width={16}
+                      height={12}
+                      className="text-teal-400/80 shrink-0"
+                    />
+                    <span>{selectedSkill.note}</span>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Quiet Footer Hint */}
-            <div className="mt-3 px-1 flex items-center justify-between text-[11px] font-mono text-zinc-500">
+            <div className="mt-3 px-1 flex items-center justify-between text-[11px] font-mono text-zinc-400">
               <span>Select any tool to inspect</span>
-              <span className="text-teal-400/85 tabular-nums">{totalTools} tools</span>
+              <span className="text-teal-400/90 tabular-nums">{totalTools} tools</span>
             </div>
           </div>
         </div>

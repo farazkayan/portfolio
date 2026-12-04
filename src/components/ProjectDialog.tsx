@@ -152,14 +152,20 @@ export const ProjectDialog: React.FC<ProjectDialogProps> = ({
             aria-modal="true"
             aria-labelledby={`project-dialog-title-${project.id}`}
             aria-describedby={`project-dialog-desc-${project.id}`}
-            layoutId={
-              prefersReducedMotion ? undefined : `project-card-${project.id}`
+            initial={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 0, scale: 0.97, y: 12 }
+            }
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.98, y: 8 }
             }
             transition={{
-              type: 'spring',
-              stiffness: 340,
-              damping: 32,
-              mass: 0.9,
+              duration: prefersReducedMotion ? 0.1 : 0.22,
+              ease: [0.16, 1, 0.3, 1],
             }}
             onClick={(e) => e.stopPropagation()}
             className="relative flex max-h-[94dvh] sm:max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl border border-white/[0.12] bg-[#16161d] text-zinc-100 shadow-[0_32px_90px_rgba(0,0,0,0.85)]"
@@ -173,35 +179,25 @@ export const ProjectDialog: React.FC<ProjectDialogProps> = ({
                   <HandwrittenNote className={`text-base -rotate-2 ${accentText}`}>
                     {String(currentIndex + 1).padStart(2, '0')}
                   </HandwrittenNote>
-                  <span aria-hidden="true" className="text-zinc-700">
+                  <span aria-hidden="true" className="text-zinc-600">
                     ·
                   </span>
                   <span className="truncate">{project.category}</span>
                 </div>
 
-                <motion.h3
+                <h3
                   id={`project-dialog-title-${project.id}`}
-                  layoutId={
-                    prefersReducedMotion
-                      ? undefined
-                      : `project-title-${project.id}`
-                  }
-                  transition={{
-                    type: 'spring',
-                    stiffness: 340,
-                    damping: 32,
-                    mass: 0.9,
-                  }}
                   className="mt-0.5 font-display text-2xl sm:text-3xl font-medium tracking-tight text-white"
                 >
                   {project.title}
-                </motion.h3>
+                </h3>
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
                 {/* Subtle Prev / Next Controls */}
                 <div
                   className="hidden xs:flex items-center rounded-lg border border-white/[0.08] bg-[#121218] p-0.5"
+                  role="group"
                   aria-label="Project navigation"
                 >
                   <button
@@ -210,9 +206,9 @@ export const ProjectDialog: React.FC<ProjectDialogProps> = ({
                     aria-label="Previous project"
                     className="inline-flex h-9 w-9 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <span className="px-1.5 font-mono text-[11px] tabular-nums text-zinc-500">
+                  <span className="px-1.5 font-mono text-[11px] tabular-nums text-zinc-400">
                     {currentIndex + 1}/{projects.length}
                   </span>
                   <button
@@ -221,7 +217,7 @@ export const ProjectDialog: React.FC<ProjectDialogProps> = ({
                     aria-label="Next project"
                     className="inline-flex h-9 w-9 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
                   >
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -233,7 +229,7 @@ export const ProjectDialog: React.FC<ProjectDialogProps> = ({
                   aria-label="Close project details (Escape)"
                   className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.1] bg-[#121218] text-zinc-300 transition-colors hover:border-white/[0.25] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 touch-manipulation"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
             </header>
@@ -243,22 +239,9 @@ export const ProjectDialog: React.FC<ProjectDialogProps> = ({
                 ==================================================== */}
             <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6 space-y-6">
               {/* B. Main Visual */}
-              <motion.div
-                layoutId={
-                  prefersReducedMotion
-                    ? undefined
-                    : `project-cover-${project.id}`
-                }
-                transition={{
-                  type: 'spring',
-                  stiffness: 340,
-                  damping: 32,
-                  mass: 0.9,
-                }}
-                className="relative h-52 sm:h-64 md:h-72 w-full overflow-hidden rounded-xl border border-white/[0.08]"
-              >
+              <div className="relative h-52 sm:h-64 md:h-72 w-full overflow-hidden rounded-xl border border-white/[0.08]">
                 <ProjectCoverArtwork project={project} context="modal" />
-              </motion.div>
+              </div>
 
               {/* C. Short Overview + D. My Contribution */}
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -360,7 +343,7 @@ export const ProjectDialog: React.FC<ProjectDialogProps> = ({
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <span className="px-1.5 font-mono text-xs text-zinc-500">
+                <span className="px-1.5 font-mono text-xs text-zinc-400">
                   {currentIndex + 1}/{projects.length}
                 </span>
                 <button
@@ -369,11 +352,11 @@ export const ProjectDialog: React.FC<ProjectDialogProps> = ({
                   aria-label="Next project"
                   className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.1] text-zinc-300 hover:text-white"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <span className="hidden sm:inline font-mono text-[11px] text-zinc-500">
+              <span className="hidden sm:inline font-mono text-[11px] text-zinc-400">
                 ← / → switch · Esc to close
               </span>
             </footer>

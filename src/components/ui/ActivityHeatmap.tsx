@@ -7,7 +7,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import type {
   CSSProperties,
@@ -16,16 +15,6 @@ import type {
   PointerEvent,
   ReactNode,
 } from "react";
-import {
-  AnimatePresence,
-  animate,
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-} from "motion/react";
-import type { Variants } from "motion/react";
-import { motionTokens } from "@/components/ui/activity-heatmap-utils/motion-tokens";
 import styles from "@/components/ui/activity-heatmap-utils/activity-heatmap.module.css";
 
 export interface ActivityDay {
@@ -81,18 +70,8 @@ type Tip = {
   value: number;
   anchor: HTMLElement;
 };
-/** How the tooltip text changes: rolls up or down with the count, crossfades on a tie, or appears at once when the bubble opens. */
-type Change = 1 | -1 | 0 | "instant";
-
 const DAY = 86_400_000;
 const LEVELS = [0, 1, 2, 3, 4] as const;
-const enter = [...motionTokens.ease.enter] as [number, number, number, number];
-const standard = [...motionTokens.ease.standard] as [
-  number,
-  number,
-  number,
-  number,
-];
 /** Total wave travel in ms, kept under the system's stagger budget however many weeks the range spans. */
 const WAVE = 420;
 const toUtc = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
@@ -170,150 +149,42 @@ function buildModel(
 const CONTRIBUTIONS = { one: "contribution", other: "contributions" };
 const noun = (count: number, unit: { one: string; other: string }) =>
   count === 1 ? unit.one : unit.other;
-const noopSubscribe = () => () => {};
-/** Reduced motion only after hydration, so the server and the first client render agree. */
 function useReducedMotionSafe() {
-  const hydrated = useSyncExternalStore(
-    noopSubscribe,
-    () => true,
-    () => false,
-  );
-  const reduced = useReducedMotion();
-  return hydrated && !!reduced;
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => setReduced(event.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return reduced;
 }
 
-const tipText = (reduced: boolean): Variants => ({
-  from: (change: Change) =>
-    change === "instant"
-      ? { opacity: 1, y: "0em", filter: "blur(0px)" }
-      : reduced
-        ? { opacity: 0 }
-        : {
-            opacity: 0,
-            y: `${0.3 * (change || 1)}em`,
-            filter: `blur(${change ? motionTokens.blur.soft : motionTokens.blur.subtle}px)`,
-          },
-  to: { opacity: 1, y: "0em", filter: "blur(0px)" },
-  gone: (change: Change) =>
-    change === "instant" || reduced
-      ? { opacity: 0, transition: { duration: 0 } }
-      : {
-          opacity: 0,
-          y: `${-0.3 * (change || 1)}em`,
-          filter: `blur(${motionTokens.blur.subtle}px)`,
-          transition: { duration: 0.12, ease: standard },
-        },
-});
-
-/** A total that rolls digit by digit in the direction it moved. Places keep their identity, so only changed digits turn,
- *  and when the number gains or loses a digit the width follows on a spring instead of shifting the sentence in one frame. */
+/** Formatted total count without ResizeObserver reflow overhead. */
 function RollingNumber({
   value,
   locale,
-  reduced,
 }: {
   value: number;
   locale: string;
   reduced: boolean;
 }) {
-  const [state, setState] = useState({ value, direction: 1 });
-  if (state.value !== value)
-    setState({ value, direction: value > state.value ? 1 : -1 });
-  const inner = useRef<HTMLSpanElement>(null);
-  const width = useMotionValue<number | "auto">("auto");
-  const armedUntil = useRef(0),
-    lastValue = useRef(value);
-  useLayoutEffect(() => {
-    if (lastValue.current === value) return;
-    lastValue.current = value;
-    armedUntil.current = performance.now() + 600;
-  }, [value]);
-  useEffect(() => {
-    const node = inner.current;
-    if (!node || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      const next = node.getBoundingClientRect().width;
-      if (
-        reduced ||
-        width.get() === "auto" ||
-        performance.now() > armedUntil.current
-      )
-        width.jump(next);
-      else animate(width, next, motionTokens.spring.morph);
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [reduced, width]);
-  const chars = [...new Intl.NumberFormat(locale).format(value)];
-  const variants: Variants = {
-    from: (direction: number) =>
-      reduced
-        ? { opacity: 0 }
-        : {
-            opacity: 0,
-            y: `${0.3 * direction}em`,
-            filter: `blur(${motionTokens.blur.soft}px)`,
-          },
-    to: { opacity: 1, y: "0em", filter: "blur(0px)" },
-    gone: (direction: number) =>
-      reduced
-        ? { opacity: 0, transition: { duration: 0 } }
-        : {
-            opacity: 0,
-            y: `${-0.3 * direction}em`,
-            filter: `blur(${motionTokens.blur.subtle}px)`,
-            transition: { duration: 0.14, ease: standard },
-          },
-  };
+  const formatted = useMemo(
+    () => new Intl.NumberFormat(locale).format(value),
+    [locale, value],
+  );
   return (
-    <motion.span
-      className={styles.rollingFrame}
-      style={{ width }}
-      aria-hidden="true"
-    >
-      <span ref={inner} className={styles.rolling}>
-        {chars.map((char, index) => {
-          const place = chars.length - index;
-          return (
-            <span key={place} className={styles.place}>
-              <AnimatePresence
-                mode="popLayout"
-                initial={false}
-                custom={state.direction}
-              >
-                <motion.span
-                  key={char}
-                  className={styles.placeChar}
-                  custom={state.direction}
-                  variants={variants}
-                  initial="from"
-                  animate="to"
-                  exit="gone"
-                  transition={
-                    reduced
-                      ? { duration: 0.15 }
-                      : {
-                          duration: 0.22,
-                          ease: enter,
-                          delay: Math.min(place * 0.018, 0.09),
-                        }
-                  }
-                >
-                  {char}
-                </motion.span>
-              </AnimatePresence>
-            </span>
-          );
-        })}
-      </span>
-    </motion.span>
+    <span className={styles.rollingFrame} aria-hidden="true">
+      <span className={styles.rolling}>{formatted}</span>
+    </span>
   );
 }
 
-/** A short word that changes rises in from a soft blur while the old one lifts away a little faster. */
+/** Clean inline label transition without runtime animation bundle overhead. */
 function RiseText({
   text,
-  reduced,
   children,
 }: {
   text: string;
@@ -322,35 +193,9 @@ function RiseText({
 }) {
   return (
     <span className={styles.rise} aria-hidden="true">
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={text}
-          className={styles.riseLine}
-          initial={
-            reduced
-              ? { opacity: 0 }
-              : {
-                  opacity: 0,
-                  y: "0.3em",
-                  filter: `blur(${motionTokens.blur.soft}px)`,
-                }
-          }
-          animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
-          exit={
-            reduced
-              ? { opacity: 0, transition: { duration: 0 } }
-              : {
-                  opacity: 0,
-                  y: "-0.3em",
-                  filter: `blur(${motionTokens.blur.subtle}px)`,
-                  transition: { duration: 0.14, ease: standard },
-                }
-          }
-          transition={{ duration: reduced ? 0.15 : 0.22, ease: enter }}
-        >
-          {children ?? text}
-        </motion.span>
-      </AnimatePresence>
+      <span key={text} className={styles.riseLine}>
+        {children ?? text}
+      </span>
     </span>
   );
 }
@@ -380,8 +225,28 @@ export function ActivityHeatmap({
   const gridRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLSpanElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
-  const inView = useInView(plotRef, { once: true, amount: 0.35 });
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const node = plotRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const model = useMemo(
     () => buildModel(days, weekStartsOn, thresholds, locale),
@@ -461,15 +326,12 @@ export function ActivityHeatmap({
   };
   useEffect(() => () => window.clearTimeout(previewTimer.current), []);
 
-  // Tooltip: one bubble for the whole grid. It jumps into place when it opens and glides on a spring between cells after that.
+  // Tooltip: one bubble for the whole grid. It jumps into place when it opens and glides smoothly between cells after that.
   const [tip, setTip] = useState<Tip | null>(null);
   const [open, setOpen] = useState(false);
-  const [change, setChange] = useState<Change>("instant");
+  const [tipGlide, setTipGlide] = useState(false);
   const openRef = useRef(false);
   const hideTimer = useRef(0);
-  const tipX = useMotionValue(0),
-    tipY = useMotionValue(0),
-    tipWidth = useMotionValue<number | "auto">("auto");
 
   function contentFor(index: number, anchor: HTMLElement): Tip {
     const count = model.counts[index];
@@ -507,11 +369,6 @@ export function ActivityHeatmap({
     highlight === null ? "" : `${dayCount} with ${shortRanges[highlight]}`;
   function show(next: Tip) {
     window.clearTimeout(hideTimer.current);
-    setChange(
-      tip && openRef.current
-        ? (Math.sign(next.value - tip.value) as Change)
-        : "instant",
-    );
     setTip(next);
     setOpen(true);
   }
@@ -521,13 +378,15 @@ export function ActivityHeatmap({
   }
   useEffect(() => () => window.clearTimeout(hideTimer.current), []);
 
-  useLayoutEffect(() => {
-    const root = rootRef.current,
-      measure = measureRef.current;
-    if (!tip || !root || !measure) return;
+  useEffect(() => {
+    const root = rootRef.current;
+    const measure = measureRef.current;
+    const tipEl = tipRef.current;
+    if (!tip || !root || !measure || !tipEl) return;
+
     const place = (glide: boolean) => {
-      const box = root.getBoundingClientRect(),
-        cell = tip.anchor.getBoundingClientRect();
+      const box = root.getBoundingClientRect();
+      const cell = tip.anchor.getBoundingClientRect();
       const width = Math.ceil(measure.getBoundingClientRect().width);
       const half = width / 2 + 13;
       const x = Math.min(
@@ -535,25 +394,28 @@ export function ActivityHeatmap({
         box.width - half - 2,
       );
       const y = cell.top - box.top;
-      if (glide) {
-        animate(tipX, x, motionTokens.spring.snappy);
-        animate(tipY, y, motionTokens.spring.snappy);
-        animate(tipWidth, width, motionTokens.spring.morph);
-      } else {
-        tipX.jump(x);
-        tipY.jump(y);
-        tipWidth.jump(width);
-      }
+      setTipGlide(glide);
+      tipEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
     };
-    place(open && openRef.current && !reduced);
-    openRef.current = open;
-    if (!open) return;
+
+    const rafId = window.requestAnimationFrame(() => {
+      place(open && openRef.current && !reduced);
+      openRef.current = open;
+    });
+
+    if (!open) {
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
     // The grid scrolls sideways on narrow screens; the bubble stays pinned to its cell while it does.
     const scroller = scrollerRef.current;
     const follow = () => place(false);
     scroller?.addEventListener("scroll", follow, { passive: true });
-    return () => scroller?.removeEventListener("scroll", follow);
-  }, [tip, open, reduced, tipX, tipY, tipWidth]);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      scroller?.removeEventListener("scroll", follow);
+    };
+  }, [tip, open, reduced]);
 
   const indexOf = (element: Element | null) => {
     const cell = element?.closest<HTMLElement>("[data-index]");
@@ -851,59 +713,30 @@ export function ActivityHeatmap({
         </span>
       </div>
 
-      <motion.div
+      <div
+        ref={tipRef}
         className={styles.tip}
-        style={{ x: tipX, y: tipY }}
+        data-glide={tipGlide && !reduced ? "true" : "false"}
         aria-hidden="true"
       >
-        <motion.div
+        <div
           className={styles.bubble}
-          style={{ x: "-50%" }}
-          initial={false}
-          animate={
-            open && tip
-              ? { opacity: 1, scale: 1 }
-              : { opacity: 0, scale: reduced ? 1 : 0.96 }
-          }
-          transition={
-            reduced
-              ? { duration: open ? 0.15 : 0.1 }
-              : open
-                ? {
-                    ...motionTokens.spring.snappy,
-                    opacity: {
-                      duration: motionTokens.duration.fast,
-                      ease: enter,
-                    },
-                  }
-                : { duration: 0.12, ease: standard }
-          }
+          data-open={open && tip ? "true" : "false"}
         >
-          <motion.span className={styles.tipBody} style={{ width: tipWidth }}>
+          <span className={styles.tipBody}>
             <span ref={measureRef} className={styles.tipMeasure}>
               <span className={styles.tipPrimary}>{tip?.primary}</span>
               <span className={styles.tipSecondary}>{tip?.secondary}</span>
             </span>
-            <AnimatePresence mode="popLayout" initial={false} custom={change}>
-              {tip && (
-                <motion.span
-                  key={tip.key}
-                  className={styles.tipLines}
-                  custom={change}
-                  variants={tipText(reduced)}
-                  initial="from"
-                  animate="to"
-                  exit="gone"
-                  transition={{ duration: reduced ? 0.15 : 0.22, ease: enter }}
-                >
-                  <span className={styles.tipPrimary}>{tip.primary}</span>
-                  <span className={styles.tipSecondary}>{tip.secondary}</span>
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </motion.span>
-        </motion.div>
-      </motion.div>
+            {tip && (
+              <span key={tip.key} className={styles.tipLines}>
+                <span className={styles.tipPrimary}>{tip.primary}</span>
+                <span className={styles.tipSecondary}>{tip.secondary}</span>
+              </span>
+            )}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

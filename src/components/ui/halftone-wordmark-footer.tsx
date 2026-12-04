@@ -7,10 +7,6 @@
 // warming in colour as they are pushed off their place; click and a shock ring
 // runs through the word. Above it sit the studio line, tracked link columns and
 // a back-to-top, separated by a hairline, all over a fine print grain.
-//
-// One file, React only. A 2D canvas for the dots and the grain, real anchors
-// for the links. Every rule in the scoped <style> is .hwf- prefixed and nothing
-// is fetched: the faces come from the host page or the fallback stacks.
 
 import * as React from "react"
 
@@ -167,122 +163,6 @@ export function hwfFitSize(measured: number, width: number) {
 }
 // #endregion
 
-const HWF_CSS = `
-.hwf-root {
-  position: relative; width: 100%; overflow: hidden; isolation: isolate;
-  background: var(--hwf-bg); color: var(--hwf-ink); -webkit-font-smoothing: antialiased;
-  height: var(--hwf-height);
-}
-.hwf-root canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; }
-.hwf-top {
-  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr));
-  gap: 24px; padding: clamp(22px, 3.4vw, 40px) clamp(20px, 3.4vw, 44px) 0;
-  font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; line-height: 1.75;
-}
-.hwf-top--nobrand {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  max-width: 640px;
-  margin: 0 auto;
-  justify-content: center;
-  text-align: center;
-}
-.hwf-brand strong { display: block; font-weight: 500; }
-.hwf-brand span { opacity: .45; }
-.hwf-col h3 { margin: 0; font: inherit; opacity: .4; font-weight: 500; }
-.hwf-col ul { list-style: none; margin: 0; padding: 0; }
-.hwf-col a, .hwf-up {
-  color: inherit; text-decoration: none; opacity: .78; background: none; border: 0; padding: 0;
-  font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
-  background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px;
-  background-repeat: no-repeat; background-position: 0 100%; transition: opacity .25s ease, background-size .35s cubic-bezier(.2,.7,.1,1);
-}
-.hwf-col a:hover, .hwf-up:hover { opacity: 1; background-size: 100% 1px; }
-.hwf-col a:focus-visible, .hwf-up:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; opacity: 1; }
-.hwf-rule {
-  position: relative; z-index: 1; display: flex; justify-content: flex-end; align-items: center; gap: 14px; flex-wrap: wrap;
-  margin: clamp(18px, 2.6vw, 30px) clamp(20px, 3.4vw, 44px) 0; padding-top: 12px;
-  border-top: 0.5px solid color-mix(in srgb, var(--hwf-ink) 16%, transparent);
-  font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
-}
-.hwf-note {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-family: "Caveat", cursive; font-size: 16px; font-weight: 500;
-  letter-spacing: 0.02em; text-transform: none; opacity: 0.65;
-  user-select: none;
-}
-.hwf-sep { opacity: 0.3; }
-.hwf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* Phone & Mobile Optimizations (< 720px) — Desktop remains untouched */
-@media (max-width: 720px) {
-  .hwf-root {
-    height: auto !important;
-    min-height: 520px;
-    padding-bottom: clamp(150px, 44vw, 210px);
-  }
-  .hwf-top {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    padding: 24px 18px 0;
-    font-size: 10px;
-    letter-spacing: .09em;
-    line-height: 1.8;
-  }
-  .hwf-brand {
-    grid-column: 1 / -1;
-    margin-bottom: 2px;
-    padding-bottom: 12px;
-    border-bottom: 0.5px solid color-mix(in srgb, var(--hwf-ink) 12%, transparent);
-  }
-  .hwf-brand strong {
-    font-size: 11px;
-    letter-spacing: .12em;
-  }
-  .hwf-brand span {
-    font-size: 9.5px;
-    letter-spacing: .08em;
-  }
-  .hwf-col h3 {
-    margin-bottom: 6px;
-    font-size: 10px;
-    letter-spacing: .12em;
-  }
-  .hwf-col li {
-    margin-bottom: 3px;
-  }
-  .hwf-col a {
-    display: inline-block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    padding: 3px 0;
-  }
-  .hwf-rule {
-    margin: 16px 18px 0;
-    padding-top: 10px;
-    font-size: 10px;
-    letter-spacing: .1em;
-  }
-}
-
-@media (max-width: 380px) {
-  .hwf-top {
-    gap: 8px;
-    padding: 20px 14px 0;
-    font-size: 9px;
-    letter-spacing: .06em;
-  }
-  .hwf-rule {
-    margin: 14px 14px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hwf-col a, .hwf-up { transition: none; }
-}
-`
-
 export default function HalftoneWordmarkFooter({
   wordmark = "faraz",
   label = "",
@@ -314,7 +194,7 @@ export default function HalftoneWordmarkFooter({
     const root = rootRef.current
     const canvas = canvasRef.current
     if (!root || !canvas) return
-    const ctx = canvas.getContext("2d")
+    const ctx = canvas.getContext("2d", { alpha: false })
     if (!ctx) return
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -324,17 +204,40 @@ export default function HalftoneWordmarkFooter({
     let px = -1e5
     let py = -1e5
     let raf = 0
-    let visible = true
-    let awake = true
+    let resizeRaf = 0
+    let visible = false
+    let needsLayout = true
+    let awake = false
     let ring = { x: 0, y: 0, t: -1 }
+    let cachedCanvasRect: DOMRect | null = null
     // Flat arrays: x, y, vx, vy, hx, hy, r per dot.
     let dots = new Float32Array(0)
     let count = 0
-    let grainTile = null as HTMLCanvasElement | null
+    let grainPattern: CanvasPattern | null = null
     const ink = hwfHex(opts.current.colors.ink) || [228, 228, 231]
     const warm = hwfHex(opts.current.colors.warm) || [192, 132, 252]
 
+    const ensureGrainPattern = () => {
+      if (grainPattern || opts.current.grain <= 0) return
+      const tile = document.createElement("canvas")
+      tile.width = 256
+      tile.height = 256
+      const g = tile.getContext("2d")
+      if (g) {
+        const id = g.createImageData(256, 256)
+        for (let i = 0; i < id.data.length; i += 4) {
+          const v = Math.random() * 255
+          id.data[i] = id.data[i + 1] = id.data[i + 2] = v
+          id.data[i + 3] = Math.random() < 0.5 ? 0 : 255
+        }
+        g.putImageData(id, 0, 0)
+        grainPattern = ctx.createPattern(tile, "repeat")
+      }
+    }
+
     const layout = () => {
+      needsLayout = false
+      cachedCanvasRect = null
       const o = opts.current
       const rect = root.getBoundingClientRect()
       w = Math.max(1, Math.round(rect.width))
@@ -346,7 +249,6 @@ export default function HalftoneWordmarkFooter({
       const isMobile = w < 720
       const gap = isMobile ? Math.max(3.5, Math.round(o.dotGap * 0.75 * 10) / 10) : Math.max(3, o.dotGap)
 
-      // Set the word once, at a size that fills the width, on a 1x mask.
       const mask = document.createElement("canvas")
       mask.width = w
       mask.height = h
@@ -368,10 +270,9 @@ export default function HalftoneWordmarkFooter({
 
       const cols = Math.ceil(w / gap)
       const rows = Math.ceil(h / gap)
-      const tmp = []
+      const tmp: number[] = []
       for (let gy = 0; gy < rows; gy++) {
         for (let gx = 0; gx < cols; gx++) {
-          // Coverage: average alpha over a 3×3 sample of the cell.
           let sum = 0
           for (let sy = 0; sy < 3; sy++) {
             for (let sx = 0; sx < 3; sx++) {
@@ -389,25 +290,14 @@ export default function HalftoneWordmarkFooter({
       }
       dots = new Float32Array(tmp)
       count = tmp.length / 7
-
-      // A fixed tile of print grain, drawn once and laid over every frame.
-      grainTile = document.createElement("canvas")
-      grainTile.width = 256
-      grainTile.height = 256
-      const g = grainTile.getContext("2d")
-      if (g) {
-        const id = g.createImageData(256, 256)
-        for (let i = 0; i < id.data.length; i += 4) {
-          const v = Math.random() * 255
-          id.data[i] = id.data[i + 1] = id.data[i + 2] = v
-          id.data[i + 3] = Math.random() < 0.5 ? 0 : 255
-        }
-        g.putImageData(id, 0, 0)
-      }
+      ensureGrainPattern()
       awake = true
     }
 
     const draw = (now: number) => {
+      if (needsLayout) {
+        layout()
+      }
       const o = opts.current
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.fillStyle = o.colors.background
@@ -418,7 +308,13 @@ export default function HalftoneWordmarkFooter({
       const r = o.interactive && !reduced ? effectiveRadius : 0
       const ringAge = ring.t < 0 ? 1e9 : now - ring.t
       const ringR = ringAge * 0.9
+      const warmthSpan = isMobile ? 20 : 28
       let moving = false
+
+      // Batch all resting dots into a single Path2D fill for 10x faster drawing
+      const restingPath = new Path2D()
+      const warmDots: number[] = []
+
       for (let i = 0; i < count; i++) {
         const j = i * 7
         let x = dots[j]
@@ -427,6 +323,8 @@ export default function HalftoneWordmarkFooter({
         let vy = dots[j + 3]
         const hx = dots[j + 4]
         const hy = dots[j + 5]
+        const dotR = dots[j + 6]
+
         if (!reduced) {
           if (ringAge < 900) {
             const dx = hx - ring.x
@@ -444,8 +342,9 @@ export default function HalftoneWordmarkFooter({
           y = s[1]
           vx = s[2]
           vy = s[3]
-          if (Math.abs(vx) + Math.abs(vy) > 0.02 || Math.abs(x - hx) + Math.abs(y - hy) > 0.05) moving = true
-          else {
+          if (Math.abs(vx) + Math.abs(vy) > 0.02 || Math.abs(x - hx) + Math.abs(y - hy) > 0.05) {
+            moving = true
+          } else {
             x = hx
             y = hy
             vx = 0
@@ -456,27 +355,39 @@ export default function HalftoneWordmarkFooter({
           dots[j + 2] = vx
           dots[j + 3] = vy
         }
-        const k = hwfWarmth(x, y, hx, hy, isMobile ? 20 : 28)
+
+        const k = hwfWarmth(x, y, hx, hy, warmthSpan)
+        if (k > 0.02) {
+          warmDots.push(x, y, dotR, k)
+        } else {
+          restingPath.moveTo(x + dotR, y)
+          restingPath.arc(x, y, dotR, 0, 6.2832)
+        }
+      }
+
+      ctx.fillStyle = o.colors.ink
+      ctx.fill(restingPath)
+
+      for (let i = 0; i < warmDots.length; i += 4) {
+        const wx = warmDots[i]
+        const wy = warmDots[i + 1]
+        const wr = warmDots[i + 2]
+        const wk = warmDots[i + 3]
         ctx.fillStyle =
-          k > 0.02
-            ? "rgb(" +
-              Math.round(ink[0] + (warm[0] - ink[0]) * k) + "," +
-              Math.round(ink[1] + (warm[1] - ink[1]) * k) + "," +
-              Math.round(ink[2] + (warm[2] - ink[2]) * k) + ")"
-            : o.colors.ink
+          "rgb(" +
+          Math.round(ink[0] + (warm[0] - ink[0]) * wk) + "," +
+          Math.round(ink[1] + (warm[1] - ink[1]) * wk) + "," +
+          Math.round(ink[2] + (warm[2] - ink[2]) * wk) + ")"
         ctx.beginPath()
-        ctx.arc(x, y, dots[j + 6], 0, 6.2832)
+        ctx.arc(wx, wy, wr, 0, 6.2832)
         ctx.fill()
       }
 
-      if (grainTile && o.grain > 0) {
+      if (grainPattern && o.grain > 0) {
         ctx.globalAlpha = Math.min(1, o.grain) * 0.09
         ctx.globalCompositeOperation = "overlay"
-        const pattern = ctx.createPattern(grainTile, "repeat")
-        if (pattern) {
-          ctx.fillStyle = pattern
-          ctx.fillRect(0, 0, w, h)
-        }
+        ctx.fillStyle = grainPattern
+        ctx.fillRect(0, 0, w, h)
         ctx.globalAlpha = 1
         ctx.globalCompositeOperation = "source-over"
       }
@@ -496,11 +407,19 @@ export default function HalftoneWordmarkFooter({
     }
 
     const toLocal = (e: PointerEvent) => {
-      const b = canvas.getBoundingClientRect()
-      return [e.clientX - b.left, e.clientY - b.top]
+      if (!cachedCanvasRect) {
+        cachedCanvasRect = canvas.getBoundingClientRect()
+      }
+      return [e.clientX - cachedCanvasRect.left, e.clientY - cachedCanvasRect.top]
+    }
+    const invalidateRect = () => {
+      cachedCanvasRect = null
+    }
+    const onEnter = () => {
+      cachedCanvasRect = canvas.getBoundingClientRect()
     }
     const onMove = (e: PointerEvent) => {
-      if (!opts.current.interactive) return
+      if (!opts.current.interactive || !visible) return
       const p = toLocal(e)
       px = p[0]
       py = p[1]
@@ -512,57 +431,79 @@ export default function HalftoneWordmarkFooter({
       wake()
     }
     const onDown = (e: PointerEvent) => {
-      if (!opts.current.interactive || reduced) return
+      if (!opts.current.interactive || reduced || !visible) return
       if ((e.target as HTMLElement).closest("a,button")) return
+      cachedCanvasRect = canvas.getBoundingClientRect()
       const p = toLocal(e)
       ring = { x: p[0], y: p[1], t: performance.now() }
       wake()
     }
 
-    layout()
-    draw(performance.now())
-    wake()
-
-    root.addEventListener("pointermove", onMove)
+    root.addEventListener("pointerenter", onEnter)
+    root.addEventListener("pointermove", onMove, { passive: true })
     root.addEventListener("pointerleave", onLeave)
     root.addEventListener("pointerup", onLeave)
     root.addEventListener("pointercancel", onLeave)
     root.addEventListener("pointerdown", onDown)
+    window.addEventListener("scroll", invalidateRect, { passive: true })
+
     const ro = new ResizeObserver(() => {
-      layout()
-      wake()
+      needsLayout = true
+      cachedCanvasRect = null
+      if (!visible) return
+      if (!resizeRaf) {
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0
+          if (visible) wake()
+        })
+      }
     })
     ro.observe(root)
-    const io = new IntersectionObserver((entries) => {
-      visible = entries[0] ? entries[0].isIntersecting : true
-      if (visible) wake()
-    })
-    io.observe(root)
-    // A web font that lands late re-sets the word in its real face.
+
+    // Defer expensive canvas layout, halftone sampling, and font-ready checks until footer approaches viewport
     let alive = true
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        if (!alive) return
-        layout()
-        wake()
-      })
-    }
+    let fontHookAttached = false
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0] ? entries[0].isIntersecting : false
+        if (visible) {
+          wake()
+          if (!fontHookAttached && document.fonts && document.fonts.status !== "loaded") {
+            fontHookAttached = true
+            document.fonts.ready.then(() => {
+              if (!alive) return
+              needsLayout = true
+              if (visible) wake()
+            })
+          }
+        } else if (raf) {
+          cancelAnimationFrame(raf)
+          raf = 0
+        }
+      },
+      { rootMargin: "300px 0px" }
+    )
+    io.observe(root)
 
     return () => {
       alive = false
       cancelAnimationFrame(raf)
+      cancelAnimationFrame(resizeRaf)
       ro.disconnect()
       io.disconnect()
+      root.removeEventListener("pointerenter", onEnter)
       root.removeEventListener("pointermove", onMove)
       root.removeEventListener("pointerleave", onLeave)
       root.removeEventListener("pointerup", onLeave)
       root.removeEventListener("pointercancel", onLeave)
       root.removeEventListener("pointerdown", onDown)
+      window.removeEventListener("scroll", invalidateRect)
     }
   }, [key])
 
   const toTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" })
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" })
   }
 
   return (
@@ -578,7 +519,6 @@ export default function HalftoneWordmarkFooter({
         } as React.CSSProperties
       }
     >
-      <style>{HWF_CSS}</style>
       <canvas ref={canvasRef} aria-hidden="true" />
       <span className="hwf-sr">{wordmark}</span>
       <div className={`hwf-top ${!(label || meta) ? "hwf-top--nobrand" : ""}`}>
@@ -593,7 +533,7 @@ export default function HalftoneWordmarkFooter({
             <h3>{col.title}</h3>
             <ul>
               {col.links.map((l) => {
-                const isExternal = l.href?.startsWith('http');
+                const isExternal = l.href?.startsWith("http")
                 return (
                   <li key={l.label}>
                     <a
@@ -604,7 +544,7 @@ export default function HalftoneWordmarkFooter({
                       {l.label}
                     </a>
                   </li>
-                );
+                )
               })}
             </ul>
           </nav>
