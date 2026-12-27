@@ -1,52 +1,20 @@
-@import "tailwindcss";
+/* Preflight only. The site's own rules live in site/site.css. */
+@import "tailwindcss" source(none);
+@import "./site/site.css";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* Self-hosted Latin WOFF2 fonts (zero external render-blocking roundtrips) */
+/* Familjen Grotesk, SIL Open Font License: /fonts/familjen-grotesk-OFL.txt */
 @font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Space Grotesk';
+  font-family: 'Familjen Grotesk';
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url('/fonts/space-grotesk-latin.woff2') format('woff2');
+  src: url('/fonts/familjen-grotesk-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Caveat';
-  font-style: normal;
-  font-weight: 500 600;
-  font-display: swap;
-  src: url('/fonts/caveat-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
+/* SAWAH's own typeface */
 @font-face {
   font-family: 'Instrument Serif';
   font-style: normal;
@@ -56,186 +24,6 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/instrument-serif-italic-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@theme {
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  --font-hand: 'Caveat', cursive;
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-border: var(--border);
-
-  --breakpoint-xs: 400px;
-}
-
-:root {
-  --background: #141418;
-  --foreground: #f4f4f5;
-  --card: #1c1c22;
-  --card-foreground: #f4f4f5;
-  --primary: #ffffff;
-  --primary-foreground: #141418;
-  --secondary: #1e1e24;
-  --secondary-foreground: #f4f4f5;
-  --muted: #282832;
-  --muted-foreground: #a1a1aa;
-  --accent: #282832;
-  --accent-foreground: #f4f4f5;
-  --border: rgba(255, 255, 255, 0.1);
-
-  /* Intentional, restrained global accent palette */
-  --accent-purple: #c084fc;
-  --accent-purple-glow: rgba(192, 132, 252, 0.12);
-  --accent-blue: #38bdf8;
-  --accent-blue-glow: rgba(56, 189, 248, 0.12);
-  --accent-teal: #2dd4bf;
-  --accent-teal-glow: rgba(45, 212, 191, 0.12);
-  --accent-emerald: #34d399;
-  --accent-emerald-glow: rgba(52, 211, 153, 0.12);
-  --accent-rose: #fb7185;
-  --accent-rose-glow: rgba(251, 113, 133, 0.12);
-  --accent-amber: #fbbf24;
-  --accent-amber-glow: rgba(251, 191, 36, 0.12);
-  --accent-cream: #faf5e8;
-  --accent-coral: #e8684a;
-}
-
-@layer base {
-  * {
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-  html {
-    scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
-  }
-  body {
-    background-color: #141418;
-    color: #f4f4f5;
-    overflow-x: clip;
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
-}
-
-/* Compositor-only hero atmospheric drift (replaces motion/react in hero critical path) */
-@keyframes hero-atmosphere-drift {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: translate3d(0, 0, 0);
-  }
-  33% {
-    opacity: 0.9;
-    transform: translate3d(-18px, 14px, 0);
-  }
-  66% {
-    opacity: 0.72;
-    transform: translate3d(10px, -8px, 0);
-  }
-}
-
-.hero-atmosphere {
-  opacity: 0.75;
-  animation: hero-atmosphere-drift 18s ease-in-out infinite;
-}
-
-/* Pure CSS stroke draw-in for handcrafted SVG marks */
-@keyframes sketch-draw-in {
-  from {
-    stroke-dashoffset: 1;
-    opacity: 0.35;
-  }
-  to {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-}
-
-.sketch-draw-immediate {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: sketch-draw-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.sketch-draw-reveal {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0.35;
-  transition: stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 450ms ease;
-}
-
-.sketch-draw-reveal[data-visible='true'] {
-  stroke-dashoffset: 0;
-  opacity: 1;
-}
-
-.sketch-arrow-reveal {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 550ms cubic-bezier(0.16, 1, 0.3, 1) 100ms;
-}
-
-.sketch-arrow-reveal[data-visible='true'] {
-  stroke-dashoffset: 0;
-}
-
-/* Handcrafted sketch underline reveal on interactive group hover */
-.sketch-hover-line path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
-  opacity: 0.45;
-}
-
-.group:hover .sketch-hover-line path,
-.group:focus-visible .sketch-hover-line path {
-  stroke-dashoffset: 0;
-  opacity: 0.95;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-atmosphere {
-    animation: none;
-    opacity: 0.75;
-  }
-  .sketch-draw-immediate,
-  .sketch-draw-reveal,
-  .sketch-arrow-reveal {
-    animation: none;
-    transition: none;
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  .sketch-hover-line path {
-    stroke-dashoffset: 0;
-    transition: opacity 150ms ease;
-  }
 }
 
 /* Halftone Wordmark Footer static rules (prevents runtime <style> injection forced reflow) */

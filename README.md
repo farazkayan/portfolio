@@ -8,13 +8,14 @@
 
 ## Overview
 
-A personal portfolio built to reflect genuine experimentation, real-world learning, and hands-on software development. Rather than relying on generic developer templates or AI design clichés, the site focuses on restraint, editorial typography, subtle violet accents, and authentic case studies that document what was built, why it was built, and what broke along the way.
+A personal portfolio built to reflect genuine experimentation, real-world learning, and hands-on software development. Rather than relying on generic developer templates or AI design clichés, the site focuses on restraint, editorial typography, colours taken from Faraz’s own photographs, and authentic case studies that document what was built, why it was built, and what broke along the way.
 
 ---
 
 ## Signature Features
 
-- **Interactive Halftone Portrait:** A custom childhood photograph rendered as a 60+ FPS interactive halftone particle canvas. Built with GSAP and batched HTML5 `Path2D` operations, it morphs smoothly between photographic states with kinetic arcs, radial staggering, full DPR scaling, and reduced-motion fallback.
+- **Interactive Halftone Portrait:** A custom childhood photograph rendered as a 60+ FPS interactive halftone particle canvas. Drawn with batched HTML5 `Path2D` operations and driven by page scroll, it morphs between two photographs, parts around the pointer, and holds still for reduced motion.
+- **Halftone Project Logos:** One field of dots re-forms into the SoundMesh, Avero and Nexus logos as the Featured Work section scrolls. The dot data is built by `scripts/build-logo-dots.mjs`.
 - **Detailed Project Case Studies:** In-depth breakdowns of real software including **SoundMesh** (a local-first zero-cloud audio sync pipeline), **Avero** (a private spatial memory vault), and **Nexus** (a native Windows workflow manager).
 - **Interactive Cat Canvas:** A playful, lightweight Rive animation (`cat-following-the-mouse.riv`) tracking pointer movement within the hobbies section.
 - **Halftone Wordmark Footer:** An interactive typographic dot-matrix footer that reacts to pointer movement and clicks with spring physics and warmth gradient dispersal.
@@ -26,12 +27,11 @@ A personal portfolio built to reflect genuine experimentation, real-world learni
 - **Framework:** [React 19](https://react.dev/)
 - **Language:** [TypeScript](https://www.typescriptlang.org/)
 - **Build Tool:** [Vite 8](https://vitejs.dev/)
-- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
+- **Styling:** Plain CSS in `src/site/site.css`, with the [Tailwind CSS v4](https://tailwindcss.com/) reset
+- **Typeface:** Familjen Grotesk (SIL Open Font License, included in `public/fonts`)
 - **Animation & Canvas:**
-  - [Motion](https://motion.dev/) (layout animations and transitions)
-  - [GSAP](https://gsap.com/) (particle interpolation)
+  - [GSAP](https://gsap.com/) and ScrollTrigger (scroll scenes and marquees)
   - [@rive-app/react-canvas](https://rive.app/) (vector animation runtime)
-- **Icons:** [Lucide React](https://lucide.dev/)
 
 ---
 
@@ -46,24 +46,19 @@ A personal portfolio built to reflect genuine experimentation, real-world learni
 │   ├── nexus.png
 │   ├── mastermind.svg
 │   └── yale.svg
+├── scripts/
+│   └── build-logo-dots.mjs      # Turns the project logos into halftone dots
 ├── src/
-│   ├── components/
-│   │   ├── HeroHome.tsx         # Hero section & core identity statement
-│   │   ├── ChildhoodPortrait.tsx# Halftone morphing canvas component
-│   │   ├── AboutSection.tsx     # Student narrative & feedback loop
-│   │   ├── SkillsSection.tsx    # Interactive toolkit & details panel
-│   │   ├── ProjectsSection.tsx  # Featured work overview
-│   │   ├── ProjectCard.tsx      # Expandable project case-study card
-│   │   ├── AllProjectsPage.tsx  # Dedicated project archive view
-│   │   ├── HobbiesSection.tsx   # Interests & Rive cat interaction
-│   │   ├── ContactSection.tsx   # Contact channels & live Dhaka time radar
-│   │   ├── Navbar.tsx           # Floating Limelight navigation bar
-│   │   └── ui/                  # Reusable UI primitives (FlowButton, HalftoneFooter)
-│   ├── data/
-│   │   ├── halftoneMorphData.ts # Particle coordinate matrices for the portrait
-│   │   └── projectsData.ts      # Comprehensive project case study data
-│   ├── App.tsx                  # Root app layout and view switching
-│   ├── index.css                # Tailwind CSS v4 design tokens & base rules
+│   ├── site/
+│   │   ├── Home.tsx             # Home page, section by section
+│   │   ├── site.css             # Colours, type and layout
+│   │   ├── sections/            # One file per section
+│   │   ├── pages/               # /projects and /photography
+│   │   └── lib/                 # Dot field, scroll scenes, routing
+│   ├── components/              # Rive cat, halftone footer, polaroid carousel
+│   ├── data/                    # Projects, ventures, skills and photographs
+│   ├── App.tsx                  # View switching
+│   ├── index.css                # Fonts, reset and footer rules
 │   └── main.tsx                 # Client mount entry point
 ├── package.json                 # Project dependencies and npm scripts
 ├── tsconfig.json                # TypeScript compiler configuration

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,7 +18,7 @@
       content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
     />
     <link rel="canonical" href="https://farazkh.dev/" />
-    <meta name="theme-color" content="#141418" />
+    <meta name="theme-color" content="#9cc3f5" />
 
     <!-- Open Graph (Facebook, LinkedIn, Discord, Slack, iMessage) -->
     <meta property="og:site_name" content="Faraz Kayan Haque" />
@@ -52,18 +52,12 @@
     <!-- Preload critical above-the-fold self-hosted fonts only -->
     <link
       rel="preload"
-      href="/fonts/space-grotesk-latin.woff2"
+      href="/fonts/familjen-grotesk-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
-    <link
-      rel="preload"
-      href="/fonts/plus-jakarta-sans-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="preload" href="/halftone-morph.bin" as="fetch" crossorigin />
 
     <!-- Schema.org JSON-LD Structured Data: Person & WebSite -->
     <script type="application/ld+json">
@@ -119,7 +113,7 @@
     </script>
   </head>
 
-  <body class="bg-[#141418] text-zinc-100 selection:bg-purple-900/40 selection:text-purple-200 antialiased font-sans">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
