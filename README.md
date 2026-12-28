@@ -47,7 +47,8 @@ A personal portfolio built to reflect genuine experimentation, real-world learni
 │   ├── mastermind.svg
 │   └── yale.svg
 ├── scripts/
-│   └── build-logo-dots.mjs      # Turns the project logos into halftone dots
+│   ├── build-logo-dots.mjs      # Turns the project logos into halftone dots
+│   └── prerender.ts             # Writes /projects and /photography as HTML at build time
 ├── src/
 │   ├── site/
 │   │   ├── Home.tsx             # Home page, section by section
@@ -89,7 +90,7 @@ npm install
 | Command | Description |
 | :--- | :--- |
 | `npm run dev` | Starts the Vite development server at `http://localhost:3000` |
-| `npm run build` | Compiles TypeScript and creates an optimized production bundle in `dist/` |
+| `npm run build` | Compiles TypeScript and creates an optimized production bundle in `dist/`, with `/projects` and `/photography` as complete HTML |
 | `npm run preview` | Locally serves the production build for testing |
 | `npm run lint` | Runs TypeScript type checking (`tsc --noEmit`) |
 | `npm run clean` | Removes build output directories (`dist/`, `server.js`) |

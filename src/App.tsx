@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { Home } from './site/Home';
-import { readView, takeHomeScroll, type RouteView } from './site/lib/route';
+import { markMoved, readView, startAtTop, takeHomeScroll, type RouteView } from './site/lib/route';
 import { updateDocumentSeo } from './utils/seo';
 
 const ProjectsPage = lazy(() =>
@@ -10,18 +10,26 @@ const PhotographyPage = lazy(() =>
   import('./site/pages/PhotographyPage').then((m) => ({ default: m.PhotographyPage })),
 );
 
-export default function App() {
-  const [view, setView] = useState<RouteView>(readView);
+/** `at` is only passed while building, where there is no address to read. */
+export default function App({ at }: { at?: RouteView }) {
+  const [view, setView] = useState<RouteView>(() => at ?? readView());
 
   useEffect(() => {
-    const onPop = () => setView(readView());
+    const onPop = () => {
+      markMoved();
+      setView(readView());
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.dataset.running = '';
+  }, []);
+
   useEffect(() => updateDocumentSeo(view), [view]);
 
-  // Coming back to the home page: a #section wins, then the place it was left from.
+  // Coming back to the home page: a #section wins, then the place it was left from, then the top.
   useLayoutEffect(() => {
     if (view !== 'home') return;
     const id = window.location.hash.slice(1);
@@ -30,6 +38,7 @@ export default function App() {
       const target = id ? document.getElementById(id) : null;
       if (target) target.scrollIntoView({ behavior: 'instant' });
       else if (saved !== null) window.scrollTo({ top: saved, behavior: 'instant' });
+      else startAtTop();
     });
     return () => cancelAnimationFrame(frame);
   }, [view]);

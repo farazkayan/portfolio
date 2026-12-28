@@ -47,7 +47,8 @@ body {
   color: var(--sky);
 }
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+  /* Set by App.tsx: a link straight to a #section should land on it, not glide past it while fonts load. */
+  html[data-running] { scroll-behavior: smooth; }
 }
 
 h1, h2, h3, h4 {

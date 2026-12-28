@@ -3,7 +3,7 @@ import { PolaroidLineCarousel } from '../../components/ui/polaroid-line-carousel
 import { photographyData } from '../../data/photographyData';
 import { Header } from '../sections/Header';
 import { smallPhoto } from '../sections/Photos';
-import { go } from '../lib/route';
+import { go, startAtTop } from '../lib/route';
 
 const hung = photographyData.map((p) => ({
   image: smallPhoto(p.previewUrl),
@@ -19,10 +19,7 @@ export function PhotographyPage() {
   const box = useRef<HTMLDialogElement>(null);
   const photo = open === null ? null : photographyData[open];
 
-  // Braces matter: scrollTo can return a promise, which React would take for a clean-up function.
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, []);
+  useEffect(startAtTop, []);
 
   useEffect(() => {
     if (open !== null && !box.current?.open) box.current?.showModal();

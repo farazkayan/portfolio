@@ -3,7 +3,7 @@ import { projects, type ProjectData } from '../../data/projectsData';
 import { Header } from '../sections/Header';
 import { LogoDots } from '../sections/LogoDots';
 import { tones } from '../sections/Work';
-import { go } from '../lib/route';
+import { go, startAtTop } from '../lib/route';
 
 function Case({ p, index }: { p: ProjectData; index: number }) {
   return (
@@ -95,7 +95,7 @@ export function ProjectsPage() {
     const id = window.location.hash.slice(1);
     const target = id && !id.startsWith('/') ? document.getElementById(id) : null;
     if (target) target.scrollIntoView({ behavior: 'instant' });
-    else window.scrollTo({ top: 0, behavior: 'instant' });
+    else startAtTop();
   }, []);
 
   return (
