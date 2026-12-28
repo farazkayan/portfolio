@@ -3,7 +3,6 @@ import { Header } from './sections/Header';
 import { Hero } from './sections/Hero';
 import { Marquee } from './sections/Marquee';
 import { Work } from './sections/Work';
-import { HardPart } from './sections/HardPart';
 import { Ventures } from './sections/Ventures';
 import { About } from './sections/About';
 import { Loop } from './sections/Loop';
@@ -27,7 +26,6 @@ export function Home() {
           <Marquee className="mq-big" items={['Software', 'Systems', 'Independent Ventures']} />
         </div>
         <Work />
-        <HardPart />
         <Ventures />
         <About />
         <Loop />
@@ -39,7 +37,7 @@ export function Home() {
         <Going />
         <Contact />
       </main>
-      <Suspense fallback={<div className="foot" data-tone="sky" style={{ height: 620 }} />}>
+      <Suspense fallback={<div className="foot" data-tone="ink" style={{ height: 620 }} />}>
         <Footer />
       </Suspense>
     </>

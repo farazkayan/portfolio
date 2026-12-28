@@ -39,7 +39,8 @@ export function Header({ home = false }: { home?: boolean }) {
           .elementsFromPoint(window.innerWidth / 2, window.innerHeight * 0.4)
           .find((n) => n.closest('main > *'))
           ?.closest<HTMLElement>('main > *');
-        setHere(reading?.dataset.nav ?? reading?.id ?? '');
+        // Past the last section is the footer, which sits under Contact.
+        setHere(reading ? (reading.dataset.nav ?? reading.id) : 'contact');
       }
     };
     const ask = () => {

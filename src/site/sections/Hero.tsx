@@ -3,7 +3,7 @@ import { DotField, loadPortrait, type Place } from '../lib/dots';
 import { ScrollTrigger, useScene } from '../lib/scene';
 
 /** Height of the menu, which the second portrait hangs from. */
-const BAR = 70;
+const BAR = 72;
 const narrow = (w: number) => w < 860;
 
 /**

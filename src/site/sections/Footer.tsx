@@ -1,6 +1,6 @@
 import HalftoneWordmarkFooter from '../../components/ui/halftone-wordmark-footer';
 
-const palette = { background: '#9cc3f5', ink: '#101827', warm: '#c2264f' };
+const palette = { background: '#101827', ink: '#9cc3f5', warm: '#f4a9bf' };
 
 const columns = [
   {
@@ -27,13 +27,14 @@ const columns = [
 
 export default function Footer() {
   return (
-    <div className="foot" data-tone="sky">
+    <div className="foot" data-tone="ink">
       <HalftoneWordmarkFooter
         wordmark="faraz"
         note="hand-built in dhaka"
         palette={palette}
         grain={0}
-        height="var(--foot-h)"
+        height="auto"
+        crop={0.34}
         columns={columns}
         fontFamily='"Familjen Grotesk", system-ui, sans-serif'
         fontWeight={700}
