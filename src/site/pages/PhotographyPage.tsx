@@ -33,7 +33,7 @@ export function PhotographyPage() {
   return (
     <>
       <Header />
-      <main>
+      <main id="content" tabIndex={-1}>
         <div className="page-head" data-tone="snow">
           <h1>Photography</h1>
           <p>Taking pictures of things and capturing moments that just feel right.</p>
@@ -43,6 +43,7 @@ export function PhotographyPage() {
             slides={hung}
             height="clamp(480px, 72vh, 640px)"
             cardWidth={300}
+            start={2}
             background="#f3f6fa"
             ink="#101827"
             string="#101827"
@@ -56,7 +57,6 @@ export function PhotographyPage() {
               <img
                 src={smallPhoto(p.previewUrl)}
                 alt={p.alt}
-                style={{ aspectRatio: p.aspectRatioValue }}
                 loading="lazy"
                 decoding="async"
               />

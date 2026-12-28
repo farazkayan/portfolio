@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { projects, type ProjectData } from '../../data/projectsData';
 import { Header } from '../sections/Header';
 import { LogoDots } from '../sections/LogoDots';
@@ -91,6 +91,21 @@ function Case({ p, index }: { p: ProjectData; index: number }) {
 }
 
 export function ProjectsPage() {
+  const [here, setHere] = useState('');
+
+  // Marks the project being read in the bar under the menu.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) =>
+          setHere((now) => (e.isIntersecting ? e.target.id : now === e.target.id ? '' : now)),
+        ),
+      { rootMargin: '-40% 0px -60% 0px' },
+    );
+    document.querySelectorAll('.case').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   useEffect(() => {
     const id = window.location.hash.slice(1);
     const target = id && !id.startsWith('/') ? document.getElementById(id) : null;
@@ -101,14 +116,14 @@ export function ProjectsPage() {
   return (
     <>
       <Header />
-      <main>
+      <main id="content" tabIndex={-1}>
         <div className="page-head" data-tone="snow">
           <h1>Things I’ve built.</h1>
           <p>Software built because something was missing, annoying, or worth making from scratch.</p>
         </div>
         <nav className="jump" data-tone="snow" aria-label="Projects">
           {projects.map((p) => (
-            <a key={p.id} href={`#${p.id}`}>
+            <a key={p.id} href={`#${p.id}`} aria-current={p.id === here ? 'true' : undefined}>
               {p.title}
             </a>
           ))}

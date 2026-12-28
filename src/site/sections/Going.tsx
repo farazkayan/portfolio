@@ -15,7 +15,7 @@ export function Going() {
       transformOrigin: '0% 100%',
       stagger: 0.12,
       ease: 'power2.out',
-      scrollTrigger: { trigger: '.grow', start: 'top 88%', end: 'bottom 72%', scrub: 0.5 },
+      scrollTrigger: { trigger: '.grow', start: 'top 95%', end: 'bottom 82%', scrub: 0.5 },
     });
   });
 

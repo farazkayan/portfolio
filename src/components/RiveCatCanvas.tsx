@@ -20,7 +20,7 @@ const RiveCatCanvas: React.FC<RiveCatCanvasProps> = ({
 
   const { rive, RiveComponent } = useRive({
     src: '/cat-following-the-mouse.riv',
-    stateMachines: RIVE_STATE_MACHINE,
+    stateMachine: RIVE_STATE_MACHINE,
     autoplay: true,
     layout: new Layout({
       fit: Fit.Contain,

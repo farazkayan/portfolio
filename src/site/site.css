@@ -129,6 +129,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 /* Header */
+.skip { position: fixed; top: 0.75rem; left: var(--gut); z-index: 50; padding: 0.7rem 1.1rem; background: var(--ink); color: var(--snow); font-weight: 600; transform: translateY(-250%); }
+.skip:focus { transform: none; }
+main:focus { outline: none; }
 .bar {
   --bar: var(--sky);
   --bar-ink: var(--ink);
@@ -521,7 +524,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .page-head p { max-width: 36em; margin-top: 1rem; font-size: clamp(1.15rem, 1.4vw, 1.5rem); line-height: 1.35; }
 /* Stays under the menu, so every project is one click away */
 .jump { position: sticky; top: var(--bar-h); z-index: 30; display: flex; gap: 0 2rem; padding: 0.25rem var(--gut); font-weight: 600; }
-.jump a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 0.22em; }
+.jump a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.jump a:hover, .jump [aria-current] { text-decoration: underline; text-decoration-thickness: 0.12em; text-underline-offset: 0.3em; }
 .page-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem; padding: var(--gap-l) var(--gut); }
 .page-end p { max-width: 34em; font-size: clamp(1.15rem, 1.4vw, 1.5rem); line-height: 1.3; }
 .case { scroll-margin-top: 3.25rem; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 6rem); padding: 0 var(--gut); }
@@ -549,10 +553,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pl-root .pl-count { font-size: 1rem; color: var(--ink); }
 .pl-root .pl-peg { background: var(--ink); }
 .pl-root .pl-peg::after { display: none; }
+.pl-root .pl-bar { left: var(--gut); right: var(--gut); }
 .pl-root .pl-btn { width: 48px; height: 48px; flex: none; border-color: currentColor; }
-.wall { columns: 4; column-gap: clamp(1rem, 2vw, 2.25rem); padding: clamp(2rem, 3vw, 3.5rem) var(--gut); }
-.wall button { display: block; width: 100%; margin: 0 0 clamp(1.75rem, 2.4vw, 2.5rem); padding: 0; text-align: left; break-inside: avoid; }
-.wall img { display: block; width: 100%; height: auto; object-fit: cover; margin-bottom: 0.9rem; }
+.wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.75rem, 2.4vw, 2.75rem) clamp(1rem, 2vw, 2.25rem); padding: clamp(2rem, 3vw, 3.5rem) var(--gut); }
+.wall button { display: block; align-self: start; width: 100%; padding: 0; text-align: left; }
+.wall img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 0.9rem; }
 .wall b { display: block; font-size: 1.25em; font-weight: 660; letter-spacing: -0.02em; line-height: 1.2; }
 .wall button:hover b { text-decoration: underline; text-underline-offset: 0.2em; }
 .wall span { display: block; margin-top: 0.25rem; line-height: 1.4; }
@@ -635,13 +640,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .case-side { position: relative; height: 34svh; }
   .case-body { padding: 0 0 3.5rem; }
   .case-parts { grid-template-columns: minmax(0, 1fr); }
-  .wall { columns: 2; }
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 350px) {
   .hero-who .dot { display: none; }
-}
-@media (max-width: 480px) {
-  .wall { columns: 1; }
 }
 
 /* Reduced motion: no pinned scenes, everything in reading order */

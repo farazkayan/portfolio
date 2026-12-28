@@ -43,6 +43,8 @@ export type PolaroidLineCarouselProps = {
   swing?: number
   /** ms per print; 0 turns autoplay off. It waits while someone is interacting. */
   autoplay?: number
+  /** Which print hangs in the middle first. */
+  start?: number
   /** Colour of the string and pegs. */
   string?: string
   background?: string
@@ -277,6 +279,7 @@ export function PolaroidLineCarousel({
   sag = 46,
   swing = 1,
   autoplay = 4500,
+  start = 0,
   string = "#8a7f72",
   background = "var(--color-background, #efece6)",
   ink = "var(--color-foreground, #161513)",
@@ -305,7 +308,7 @@ export function PolaroidLineCarousel({
 
   const n = effectiveSlides.length
   const srcs = useSlideImages(effectiveSlides)
-  const [active, setActive] = React.useState(0)
+  const [active, setActive] = React.useState(start)
   const [dragging, setDragging] = React.useState(false)
   const [size, setSize] = React.useState({ w: 1200, h: 800, cw: cardWidth })
   const rootRef = React.useRef(null as HTMLDivElement | null)
@@ -314,7 +317,7 @@ export function PolaroidLineCarousel({
   const sim = React.useRef({ off: 0, vel: 0, target: 0, a: [] as number[], w: [] as number[] })
   const drag = React.useRef(null as null | { x: number; off: number; lx: number; lt: number; v: number; moved: boolean })
   const lastTouch = React.useRef(0)
-  const activeRef = React.useRef(0)
+  const activeRef = React.useRef(start)
   const opts = React.useRef({ sag, swing })
   opts.current = { sag, swing }
 

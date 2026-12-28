@@ -47,14 +47,26 @@ export function Hobbies() {
         !matchMedia('(prefers-reduced-motion: reduce)').matches,
     );
     const io = new IntersectionObserver(
-      ([e]) => {
-        setVisible(e.isIntersecting);
-        if (e.isIntersecting) setNear(true);
-      },
+      ([e]) => setVisible(e.isIntersecting),
       { rootMargin: '250px 0px' },
     );
-    if (cat.current) io.observe(cat.current);
-    return () => io.disconnect();
+    // Fetched well ahead, so the cat is there before the visitor is.
+    const early = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setNear(true);
+        early.disconnect();
+      },
+      { rootMargin: '1800px 0px' },
+    );
+    if (cat.current) {
+      io.observe(cat.current);
+      early.observe(cat.current);
+    }
+    return () => {
+      io.disconnect();
+      early.disconnect();
+    };
   }, []);
 
   useScene(root, ({ motion }) => {
@@ -63,7 +75,7 @@ export function Hobbies() {
       y: 48,
       stagger: 0.12,
       ease: 'power2.out',
-      scrollTrigger: { trigger: '.hob-rows', start: 'top 100%', end: 'top 65%', scrub: 0.5 },
+      scrollTrigger: { trigger: '.hob-rows', start: 'top 110%', end: 'top 86%', scrub: 0.3 },
     });
   });
 

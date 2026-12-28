@@ -35,7 +35,7 @@ export function Ventures() {
         io.disconnect();
         loadLatest().then((data) => alive && data && setRelease(data));
       },
-      { rootMargin: '250px 0px' },
+      { rootMargin: '1500px 0px' },
     );
     if (shop.current) io.observe(shop.current);
     return () => {

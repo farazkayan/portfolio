@@ -27,7 +27,7 @@ export function About() {
           opacity: 1,
           stagger: 0.1,
           ease: 'none',
-          scrollTrigger: { trigger: p, start: 'top 84%', end: 'bottom 52%', scrub: true },
+          scrollTrigger: { trigger: p, start: 'top 98%', end: 'bottom 84%', scrub: true },
         },
       );
     });

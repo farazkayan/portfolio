@@ -65,6 +65,9 @@ export function Header({ home = false }: { home?: boolean }) {
 
   return (
     <>
+      <a className="skip" href="#content">
+        Skip to content
+      </a>
       <header
         ref={bar}
         className="bar"

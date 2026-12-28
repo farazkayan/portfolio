@@ -32,7 +32,7 @@ export function Activity() {
         setNear(true);
         io.disconnect();
       },
-      { rootMargin: '250px 0px' },
+      { rootMargin: '1200px 0px' },
     );
     if (root.current) io.observe(root.current);
     return () => io.disconnect();
@@ -79,7 +79,7 @@ export function Activity() {
       if (!motion) return;
       gsap.from('.act-dots', {
         clipPath: 'inset(0 100% 0 0)',
-        duration: 1.8,
+        duration: 1.1,
         ease: 'power2.inOut',
         clearProps: 'clipPath',
         scrollTrigger: { trigger: '.act-map', start: 'top 80%' },

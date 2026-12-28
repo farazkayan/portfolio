@@ -20,7 +20,7 @@ export function Home() {
   return (
     <>
       <Header home />
-      <main>
+      <main id="content" tabIndex={-1}>
         <Hero />
         <div data-tone="sky">
           <Marquee className="mq-big" items={['Software', 'Systems', 'Independent Ventures']} />
