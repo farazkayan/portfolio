@@ -105,14 +105,14 @@ export function ProjectsPage() {
         <div className="page-head" data-tone="snow">
           <h1>Things I’ve built.</h1>
           <p>Software built because something was missing, annoying, or worth making from scratch.</p>
-          <nav aria-label="Projects">
-            {projects.map((p) => (
-              <a key={p.id} href={`#${p.id}`}>
-                {p.title}
-              </a>
-            ))}
-          </nav>
         </div>
+        <nav className="jump" data-tone="snow" aria-label="Projects">
+          {projects.map((p) => (
+            <a key={p.id} href={`#${p.id}`}>
+              {p.title}
+            </a>
+          ))}
+        </nav>
         {projects.map((p, i) => (
           <Case key={p.id} p={p} index={i} />
         ))}

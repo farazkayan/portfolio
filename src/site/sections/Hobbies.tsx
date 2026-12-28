@@ -57,14 +57,13 @@ export function Hobbies() {
     return () => io.disconnect();
   }, []);
 
-  useScene(root, ({ motion, wide }, el) => {
+  useScene(root, ({ motion }) => {
     if (!motion) return;
-    el.querySelectorAll('.hob-row').forEach((row, i) => {
-      gsap.from(row.querySelector('h3'), {
-        xPercent: (i % 2 ? 1 : -1) * (wide ? 14 : 10),
-        ease: 'none',
-        scrollTrigger: { trigger: row, start: 'top 100%', end: 'top 48%', scrub: 0.5 },
-      });
+    gsap.from('.hob-row', {
+      y: 48,
+      stagger: 0.12,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: '.hob-rows', start: 'top 100%', end: 'top 65%', scrub: 0.5 },
     });
   });
 
@@ -89,15 +88,15 @@ export function Hobbies() {
           {canPlay && <p className="small">move cursor</p>}
         </div>
       </article>
-      {others.map((o) => (
-        <article key={o.name} className="hob-row">
-          <h3>{o.name}</h3>
-          <div>
+      <div className="hob-rows">
+        {others.map((o) => (
+          <article key={o.name} className="hob-row">
+            <h3>{o.name}</h3>
             <p>{o.text}</p>
             <p className="small">{o.mood}</p>
-          </div>
-        </article>
-      ))}
+          </article>
+        ))}
+      </div>
     </section>
   );
 }

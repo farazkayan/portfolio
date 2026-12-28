@@ -106,7 +106,7 @@ export function HardPart() {
   }, []);
 
   return (
-    <section ref={root} className="hard" data-tone="snow" aria-labelledby="hard-heading">
+    <section ref={root} className="hard" data-nav="projects" data-tone="snow" aria-labelledby="hard-heading">
       <div className="hard-copy">
         <h2 id="hard-heading">The Hard Part</h2>
         <p>{soundmesh.theHardPart}</p>

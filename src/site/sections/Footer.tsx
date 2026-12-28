@@ -33,7 +33,7 @@ export default function Footer() {
         note="hand-built in dhaka"
         palette={palette}
         grain={0}
-        height="calc(17rem + 37vw)"
+        height="var(--foot-h)"
         columns={columns}
         fontFamily='"Familjen Grotesk", system-ui, sans-serif'
         fontWeight={700}

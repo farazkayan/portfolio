@@ -11,27 +11,22 @@ const links = [
   { label: 'Contact', href: '#contact' },
 ];
 
-/** Shows on the way up, steps aside on the way down, and takes the colours of the section behind it. */
+/** Always there. Takes the colours of the section behind it and marks the one being read. */
 export function Header({ home = false }: { home?: boolean }) {
-  const [hidden, setHidden] = useState(false);
+  const [here, setHere] = useState('');
   const [solid, setSolid] = useState(false);
   const bar = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    let last = window.scrollY;
     let frame = 0;
+    let settle = 0;
     const read = () => {
       frame = 0;
-      const y = window.scrollY;
-      if (Math.abs(y - last) > 6) {
-        setHidden(y > last && y > 120);
-        last = y;
-      }
-      setSolid(y > 24);
+      setSolid(window.scrollY > 24);
       const el = bar.current;
       const under = document
-        .elementsFromPoint(window.innerWidth / 2, 36)
+        .elementsFromPoint(window.innerWidth / 2, (el?.offsetHeight ?? 64) + 4)
         .find((n) => !el?.contains(n) && n.closest('[data-tone]'))
         ?.closest<HTMLElement>('[data-tone]');
       if (el && under) {
@@ -39,19 +34,30 @@ export function Header({ home = false }: { home?: boolean }) {
         el.style.setProperty('--bar', s.getPropertyValue('--bg'));
         el.style.setProperty('--bar-ink', s.getPropertyValue('--fg'));
       }
+      if (home) {
+        const reading = document
+          .elementsFromPoint(window.innerWidth / 2, window.innerHeight * 0.4)
+          .find((n) => n.closest('main > *'))
+          ?.closest<HTMLElement>('main > *');
+        setHere(reading?.dataset.nav ?? reading?.id ?? '');
+      }
     };
     const ask = () => {
       if (!frame) frame = requestAnimationFrame(read);
+      // A section can change colour just after the scroll that caused it.
+      clearTimeout(settle);
+      settle = window.setTimeout(read, 120);
     };
     read();
     addEventListener('scroll', ask, { passive: true });
     addEventListener('resize', ask);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(settle);
       removeEventListener('scroll', ask);
       removeEventListener('resize', ask);
     };
-  }, []);
+  }, [home]);
 
   const to = (hash: string) => (home ? hash : `/${hash}`);
   const close = () => menu.current?.close();
@@ -61,16 +67,14 @@ export function Header({ home = false }: { home?: boolean }) {
       <header
         ref={bar}
         className="bar"
-        data-hidden={hidden || undefined}
         data-solid={solid || undefined}
-        onFocus={() => setHidden(false)}
       >
         <a className="bar-home" href={home ? '#home' : '/'} aria-label="FKH — Faraz Kayan Haque Home">
           FKH
         </a>
         <nav className="bar-links" aria-label="Main">
           {links.map((l) => (
-            <a key={l.label} href={to(l.href)}>
+            <a key={l.label} href={to(l.href)} aria-current={l.href === `#${here}` ? 'true' : undefined}>
               {l.label}
             </a>
           ))}
@@ -90,7 +94,12 @@ export function Header({ home = false }: { home?: boolean }) {
         </button>
         <nav aria-label="Main">
           {links.map((l) => (
-            <a key={l.label} href={to(l.href)} onClick={close}>
+            <a
+              key={l.label}
+              href={to(l.href)}
+              onClick={close}
+              aria-current={l.href === `#${here}` ? 'true' : undefined}
+            >
               {l.label}
             </a>
           ))}

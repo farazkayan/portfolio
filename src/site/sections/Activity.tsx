@@ -112,7 +112,7 @@ export function Activity() {
   const day = picked === null ? null : dots[picked];
 
   return (
-    <section ref={root} className="act" data-tone="snow" aria-labelledby="act-heading">
+    <section ref={root} className="act" data-nav="skills" data-tone="snow" aria-labelledby="act-heading">
       <div className="act-head">
         <h2 id="act-heading">
           {say(data.total)} in {data.period}

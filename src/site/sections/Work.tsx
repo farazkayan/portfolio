@@ -17,7 +17,7 @@ function place(shape: number, w: number, h: number): Place {
     const base = Math.min(w * 0.66, h * 0.7);
     return { scale: shape === 1 ? base * 1.08 : base, x: w / 2, y: h * 0.54 };
   }
-  if (shape === 1) return { scale: Math.min(w * 0.58, h * 1.12), x: w * 0.24, y: h * 0.56 };
+  if (shape === 1) return { scale: Math.min(w * 0.44, h * 0.8), x: w * 0.25, y: h * 0.54 };
   return { scale: Math.min(w * 0.4, h * 0.72), x: w * 0.735, y: h * 0.52 };
 }
 
@@ -29,9 +29,9 @@ export function live(shape: number, x: number, y: number, s: number) {
   return y * beat;
 }
 
-function Piece({ project }: { project: ProjectData }) {
+function Piece({ project, on }: { project: ProjectData; on: boolean }) {
   return (
-    <article className="piece" data-id={project.id} aria-labelledby={`work-${project.id}`}>
+    <article className="piece" data-id={project.id} data-on={on || undefined} aria-labelledby={`work-${project.id}`}>
       <div className="piece-copy">
         <h3 id={`work-${project.id}`}>{project.title}</h3>
         <p className="piece-quote">“{project.storyQuote}”</p>
@@ -145,8 +145,8 @@ export function Work() {
           <canvas ref={canvas} />
         </div>
       </div>
-      {projects.map((p) => (
-        <Piece key={p.id} project={p} />
+      {projects.map((p, i) => (
+        <Piece key={p.id} project={p} on={i === active} />
       ))}
       <div className="work-more">
         <a className="btn" href="/projects" onClick={(e) => go(e, '/projects')}>

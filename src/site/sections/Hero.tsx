@@ -2,10 +2,12 @@ import { useEffect, useRef } from 'react';
 import { DotField, loadPortrait, type Place } from '../lib/dots';
 import { ScrollTrigger, useScene } from '../lib/scene';
 
+/** Height of the menu, which the second portrait hangs from. */
+const BAR = 70;
 const narrow = (w: number) => w < 860;
 
 /**
- * Portrait one leans in from the left edge. Portrait two hangs from the top, on the right.
+ * Portrait one leans in from the left edge. Portrait two hangs from the menu, on the right.
  * On phones the first one fills whatever height is left under the button (`from`, in px).
  */
 function place(shape: number, w: number, h: number, from: number): Place {
@@ -14,12 +16,13 @@ function place(shape: number, w: number, h: number, from: number): Place {
       const scale = Math.min((h - from - 6) / 910, (w * 0.98) / 610);
       return { scale, x: 0, y: h - 960 * scale };
     }
-    const scale = h / 960;
-    return { scale, x: w / 2 - 336 * scale, y: 0 };
+    const scale = (h - BAR) / 960;
+    return { scale, x: w / 2 - 336 * scale, y: BAR };
   }
   const scale = h / 960;
   if (shape === 0) return { scale: scale * 0.98, x: 0, y: h - 960 * scale * 0.98 };
-  return { scale, x: Math.min(w * 0.72, w - 220 * scale) - 336 * scale, y: 0 };
+  const hung = (h - BAR) / 960;
+  return { scale: hung, x: Math.min(w * 0.72, w - 220 * hung) - 336 * hung, y: BAR };
 }
 
 export function Hero() {

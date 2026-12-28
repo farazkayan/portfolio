@@ -32,10 +32,10 @@ export function Home() {
         <About />
         <Loop />
         <Toolkit />
-        <Education />
         <Activity />
-        <Photos />
+        <Education />
         <Hobbies />
+        <Photos />
         <Going />
         <Contact />
       </main>
