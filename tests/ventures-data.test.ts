@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ventures } from '../src/data/venturesData';
 
-test('ventures data includes SAWAH and Faraz Kayan Digital Products with exact required URLs and assets', () => {
+test('ventures data includes SAWAH and Volvello Digital Products with exact required URLs and assets', () => {
   assert.equal(ventures.length, 2);
 
   const sawah = ventures.find((v) => v.id === 'sawah');
@@ -19,8 +19,8 @@ test('ventures data includes SAWAH and Faraz Kayan Digital Products with exact r
   ]);
 
   const digital = ventures.find((v) => v.id === 'faraz-kayan-digital');
-  assert.ok(digital, 'Faraz Kayan Digital Products venture should exist');
-  assert.equal(digital.name, 'Faraz Kayan');
+  assert.ok(digital, 'Volvello Digital Products venture should exist');
+  assert.equal(digital.name, 'Volvello');
   assert.equal(digital.primaryAction.label, 'Explore Digital Products');
   assert.equal(digital.primaryAction.url, 'https://shop.farazkh.dev');
   assert.ok(digital.featuredOffering, 'Featured product should exist');
