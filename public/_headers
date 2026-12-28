@@ -19,6 +19,12 @@
 /web/*
   Cache-Control: public, max-age=31536000, immutable
 
+/web-sm/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/web-xs/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /web-hq/*
   Cache-Control: public, max-age=31536000, immutable
 

@@ -66,7 +66,7 @@ export const ventures: VentureData[] = [
   {
     id: 'faraz-kayan-digital',
     num: '02',
-    name: 'Faraz Kayan',
+    name: 'Volvello',
     subtitle: 'Digital Products',
     category: 'Independent Digital Products / Entrepreneurship',
     domain: 'shop.farazkh.dev',
@@ -83,7 +83,7 @@ export const ventures: VentureData[] = [
     primaryAction: {
       label: 'Explore Digital Products',
       url: 'https://shop.farazkh.dev',
-      ariaLabel: 'Explore Digital Products — Faraz Kayan storefront',
+      ariaLabel: 'Explore Digital Products — Volvello storefront',
     },
   },
 ];

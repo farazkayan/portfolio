@@ -239,7 +239,7 @@ export default function HalftoneWordmarkFooter({
       needsLayout = false
       cachedCanvasRect = null
       const o = opts.current
-      const rect = root.getBoundingClientRect()
+      const rect = canvas.getBoundingClientRect()
       w = Math.max(1, Math.round(rect.width))
       h = Math.max(1, Math.round(rect.height))
       dpr = Math.min(window.devicePixelRatio || 1, 2)
